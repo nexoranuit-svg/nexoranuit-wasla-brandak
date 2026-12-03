@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { artUrl } from '../lib/assets';
 import { useT } from '../lib/i18n';
 import { query } from '../lib/router';
@@ -55,6 +55,17 @@ export function StudioPage() {
   const [src, setSrc] = useState<string>(() => query('src') ?? (events[0] ? `event:${events[0].id}` : ''));
   const [d, setD] = useState<CardData>(() => sourceData(src, lang));
   const [customArt, setCustomArt] = useState(false);
+  const previewRef = useRef<HTMLElement>(null);
+  const [previewSeen, setPreviewSeen] = useState(true);
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    // the preview sits above the form on phones: offer a way back to it once it has scrolled out of view
+    const check = () => setPreviewSeen(el.getBoundingClientRect().bottom > 120);
+    check();
+    addEventListener('scroll', check, { passive: true });
+    return () => removeEventListener('scroll', check);
+  }, []);
 
   useEffect(() => { setD(sourceData(src, lang)); setCustomArt(false); }, [src, lang]);
   useEffect(() => { history.replaceState(null, '', `/studio?t=${tpl}${src ? `&src=${src}` : ''}`); }, [tpl, src]);
@@ -76,7 +87,7 @@ export function StudioPage() {
   return (
     <>
       <PageHeader title={t.studio.title} lead={t.studio.lead} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-x-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-x-8">
           {/* 1. card */}
           <Card className="p-5 sm:p-6 lg:col-start-1">
             <h2 className="mb-4 font-display text-lg font-bold">1. {t.studio.template}</h2>
@@ -84,10 +95,10 @@ export function StudioPage() {
               {GROUPS.map((g) => (
                 <div key={g.key}>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t.studio.groups[g.key]}</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
                     {g.ids.map((id) => (
                       <button key={id} type="button" aria-pressed={tpl === id} onClick={() => pickTpl(id)}
-                        className={cx('rounded-2xl p-3 text-left ring-1 ring-inset transition', tpl === id ? 'bg-teal-l ring-2 ring-teal' : 'bg-white ring-line hover:ring-ink/25')}>
+                        className={cx('w-40 shrink-0 snap-start rounded-2xl p-3 text-left ring-1 ring-inset transition sm:w-auto', tpl === id ? 'bg-teal-l ring-2 ring-teal' : 'bg-white ring-line hover:ring-ink/25')}>
                         <b className="block text-sm leading-tight">{t.studio.t[id][0]}</b>
                         <span className="mt-0.5 block text-xs text-muted">{t.studio.t[id][1]}</span>
                       </button>
@@ -99,7 +110,7 @@ export function StudioPage() {
           </Card>
 
           {/* live preview: second on phones, a sticky column on large screens */}
-          <aside className="lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
+          <aside ref={previewRef} className="scroll-mt-20 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:sticky lg:top-24 lg:self-start">
             <div className="mb-2 flex items-center justify-between text-sm font-semibold text-muted"><span>{t.studio.preview}</span><span>{w} × {h}</span></div>
             <div className={cx('mx-auto', tpl === 'story' ? 'max-w-[300px]' : 'w-full max-w-md')}><CardPreview id={tpl} data={d} /></div>
             <div className="mt-4"><CardActions id={tpl} data={d} name={d.title || d.name} /></div>
@@ -158,6 +169,12 @@ export function StudioPage() {
             </Card>
           )}
       </div>
+      {!previewSeen && (
+        <button type="button" onClick={() => previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-ink py-2.5 pl-2.5 pr-4 text-sm font-semibold text-paper shadow-xl lg:hidden">
+          <span className="w-8 overflow-hidden rounded-md"><CardPreview id={tpl} data={d} className="rounded-md shadow-none ring-0" /></span>{t.studio.preview} ↑
+        </button>
+      )}
     </>
   );
 }

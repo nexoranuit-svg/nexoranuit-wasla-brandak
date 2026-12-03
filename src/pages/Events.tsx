@@ -186,12 +186,12 @@ function EventHero({ e, children }: { e: EventItem; children?: ReactNode }) {
     <Card className="overflow-hidden">
       <div className="grid gap-0 md:grid-cols-[1.4fr_1fr]">
         <div className="p-6 sm:p-8">
-          <div className="mb-3 flex flex-wrap gap-2"><Pill tone="ink">{t.cat[e.category]}</Pill>{e.shared && <Pill tone="saffron">{t.common.shared}</Pill>}</div>
+          <div className="mb-3 flex flex-wrap items-start gap-2"><Pill tone="ink">{t.cat[e.category]}</Pill>{e.shared && <Pill tone="saffron">{t.common.shared}</Pill>}<span className="-mt-3 ml-auto rounded-2xl bg-teal-l p-1 md:hidden"><img src={artUrl(e.category)} alt="" className="size-16 mix-blend-multiply" /></span></div>
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{e.title}</h1>
           <div className="mt-6"><EventFacts e={e} /></div>
           {children}
         </div>
-        <div className="flex items-center justify-center bg-teal-l p-6"><img src={artUrl(e.category)} alt="" className="w-full max-w-72 mix-blend-multiply" /></div>
+        <div className="hidden items-center justify-center bg-teal-l p-6 md:flex"><img src={artUrl(e.category)} alt="" className="w-full max-w-72 mix-blend-multiply" /></div>
       </div>
     </Card>
   );

@@ -49,7 +49,7 @@ The Wasla logo was imported once into Brandak, and the designs of the pack came 
 - the "Programme" design becomes the **club programme**, listing the club's upcoming events;
 - the printable QR card becomes the **"Scan to add me" card**, with a real QR code to the student's profile.
 
-The Arabic part of the logo is cropped out for the English/French interface (`public/brand/*-en.png`); the original files are kept.
+The app uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only.
 
 ## Development
 

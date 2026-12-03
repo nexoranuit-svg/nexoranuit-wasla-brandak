@@ -4,7 +4,7 @@ import { fill, useT } from '../lib/i18n';
 import { daysUntil } from '../lib/format';
 import { Link } from '../lib/router';
 import { useStore } from '../lib/store';
-import { ButtonLink, Card, Icon } from '../components/ui';
+import { ButtonLink, Card, cx, Icon } from '../components/ui';
 import { byDate, EventCard } from './Events';
 import { ClubCard } from './Clubs';
 
@@ -24,7 +24,7 @@ export function Home() {
   const active = !!me || events.length > 0 || clubs.length > 0;
 
   return (
-    <div className="space-y-14 sm:space-y-20">
+    <div className="space-y-12 sm:space-y-20">
       {/* What Wasla is, in one look */}
       <section className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr]">
         <div>
@@ -38,10 +38,10 @@ export function Home() {
             {!me && <ButtonLink size="lg" variant="secondary" to="/welcome">{t.home.ctaProfile}</ButtonLink>}
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-md">
+        <div className={cx('relative mx-auto w-full max-w-[280px] sm:max-w-md', active && 'hidden md:block')}>
           <div className="absolute inset-6 rounded-full bg-teal-l" aria-hidden />
           <img src={kit('onb-welcome')} alt="" className="relative w-full mix-blend-multiply" />
-          <img src={kit('app-icon')} alt="" className="absolute -bottom-2 left-2 size-24 rounded-[28%] shadow-xl sm:size-28" />
+          <img src={kit('app-icon')} alt="" className="absolute -bottom-2 left-2 size-20 rounded-[28%] shadow-xl sm:size-28" />
         </div>
       </section>
 
@@ -74,15 +74,17 @@ export function Home() {
       {/* What you can do */}
       <section>
         <h2 className="mb-6 font-display text-2xl font-bold sm:text-3xl">{t.home.whatTitle}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {t.home.features.map((f) => {
             const [art, to] = FEATURE_ART[f.k];
             return (
-              <Link key={f.k} to={to} className="group flex flex-col rounded-3xl bg-paper p-5 ring-1 ring-line transition hover:-translate-y-1 hover:shadow-xl hover:ring-ink/20">
-                <img src={kit(art)} alt="" className="mx-auto mb-3 size-36 mix-blend-multiply transition group-hover:scale-105" />
-                <h3 className="font-display text-lg font-bold">{f.title}</h3>
-                <p className="mt-1 flex-1 text-sm text-muted">{f.text}</p>
-                <span className="mt-4 text-sm font-semibold text-teal-d">{f.cta} →</span>
+              <Link key={f.k} to={to} className="group flex items-center gap-4 rounded-3xl bg-paper p-4 ring-1 ring-line transition hover:-translate-y-1 hover:shadow-xl hover:ring-ink/20 sm:flex-col sm:items-stretch sm:gap-0 sm:p-5">
+                <img src={kit(art)} alt="" className="size-20 shrink-0 mix-blend-multiply transition group-hover:scale-105 sm:mx-auto sm:mb-3 sm:size-36" />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <h3 className="font-display text-base font-bold sm:text-lg">{f.title}</h3>
+                  <p className="mt-1 flex-1 text-sm text-muted">{f.text}</p>
+                  <span className="mt-2 text-sm font-semibold text-teal-d sm:mt-4">{f.cta} →</span>
+                </div>
               </Link>
             );
           })}
