@@ -1,6 +1,10 @@
 import { useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link } from '../lib/router';
 import { ico } from '../lib/assets';
+import { getState } from '../lib/store';
+import { navigate as go } from '../lib/router';
+import { errCode } from '../lib/supabase';
+import type { Dict } from '../lib/i18n';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
@@ -110,4 +114,21 @@ export function Avatar({ name, photo, className }: { name: string; photo?: strin
   return photo
     ? <img src={photo} alt="" className={cx('shrink-0 rounded-full object-cover', className ?? 'size-10')} />
     : <span aria-hidden className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-teal font-display font-bold text-paper', className ?? 'size-10 text-sm')}>{ini}</span>;
+}
+
+/* ---------- account helpers ---------- */
+
+/** Sends visitors to sign in (and back here afterwards). Returns true when signed in. */
+export function requireAuth(next = location.pathname + location.search) {
+  if (getState().auth === 'in') return true;
+  go('/signin?next=' + encodeURIComponent(next));
+  return false;
+}
+export const errText = (t: Dict, e: unknown) => t.auth.errors[errCode(e)] ?? t.auth.errors.generic;
+
+export function Spinner({ className }: { className?: string }) {
+  return <span role="status" aria-label="Loading" className={cx('inline-block size-6 animate-spin rounded-full border-[3px] border-teal/25 border-t-teal', className)} />;
+}
+export function Loading({ label }: { label: string }) {
+  return <div className="flex flex-col items-center gap-3 py-16 text-muted"><Spinner className="size-8" /><span className="text-sm">{label}</span></div>;
 }

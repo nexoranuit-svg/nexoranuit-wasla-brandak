@@ -9,9 +9,9 @@ const ART = ['onb-welcome', 'onb-explore', 'onb-share', 'onb-notify'];
 
 export function Welcome() {
   const { t } = useT();
-  const me = useStore((s) => s.profile);
+  const auth = useStore((s) => s.auth);
   const [i, setI] = useState(0);
-  const done = () => { setOnboarded(); navigate(me ? '/' : '/profile/edit', { replace: true }); };
+  const done = () => { setOnboarded(); navigate(auth === 'in' ? '/' : '/signup', { replace: true }); };
   const [title, text] = t.welcome.slides[i];
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center text-center">

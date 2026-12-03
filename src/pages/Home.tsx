@@ -4,12 +4,12 @@ import { fill, useT } from '../lib/i18n';
 import { daysUntil } from '../lib/format';
 import { Link } from '../lib/router';
 import { useStore } from '../lib/store';
-import { ButtonLink, Card, cx, Icon } from '../components/ui';
+import { ButtonLink, Card, cx, Icon, Loading } from '../components/ui';
 import { byDate, EventCard } from './Events';
 import { ClubCard } from './Clubs';
 
 const FEATURE_ART: Record<string, [string, string]> = {
-  events: ['onb-explore', '/events'], clubs: ['onb-share', '/clubs'], profile: ['empty-messages', '/profile#qr'], studio: ['sent', '/studio'],
+  events: ['onb-explore', '/events'], clubs: ['onb-share', '/clubs'], profile: ['empty-messages', '/messages'], studio: ['sent', '/studio'],
 };
 
 export function Home() {
@@ -19,9 +19,12 @@ export function Home() {
   const going = useStore((s) => s.going);
   const clubs = useStore((s) => s.clubs);
   const joined = useStore((s) => s.joined);
+  const auth = useStore((s) => s.auth);
+  const loaded = useStore((s) => s.loaded);
+  const campus = useMemo(() => events.filter((e) => daysUntil(e.date) >= 0).sort(byDate).slice(0, 4), [events]);
   const next = useMemo(() => events.filter((e) => going.includes(e.id) && daysUntil(e.date) >= 0).sort(byDate).slice(0, 4), [events, going]);
   const myClubs = useMemo(() => clubs.filter((c) => joined.includes(c.id)).slice(0, 3), [clubs, joined]);
-  const active = !!me || events.length > 0 || clubs.length > 0;
+  const active = auth === 'in';
 
   return (
     <div className="space-y-12 sm:space-y-20">
@@ -35,7 +38,7 @@ export function Home() {
           <div className="mt-7 flex flex-wrap gap-3">
             <ButtonLink size="lg" to="/events">{t.home.ctaEvents}</ButtonLink>
             <ButtonLink size="lg" variant="accent" to="/clubs">{t.home.ctaClubs}</ButtonLink>
-            {!me && <ButtonLink size="lg" variant="secondary" to="/welcome">{t.home.ctaProfile}</ButtonLink>}
+            {auth === 'out' && <ButtonLink size="lg" variant="secondary" to="/signup">{t.home.ctaProfile}</ButtonLink>}
           </div>
         </div>
         <div className={cx('relative mx-auto w-full max-w-[280px] sm:max-w-md', active && 'hidden md:block')}>
@@ -71,6 +74,13 @@ export function Home() {
         </section>
       )}
 
+      {/* What's on, for everyone */}
+      <section>
+        <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl font-bold">{t.home.onCampus}</h2><Link to="/events" className="text-sm font-semibold text-teal-d hover:underline">{t.common.seeAll} →</Link></div>
+        {!loaded ? <Loading label={t.common.loading} /> : campus.length ? <div className="grid gap-3 md:grid-cols-2">{campus.map((e) => <EventCard key={e.id} e={e} />)}</div>
+          : <Card className="flex flex-wrap items-center gap-4 p-5"><img src={kit('art-planning')} alt="" className="size-16 mix-blend-multiply" /><p className="flex-1 text-muted">{t.home.nothingYet}</p><ButtonLink to="/events/new">+ {t.events.new}</ButtonLink></Card>}
+      </section>
+
       {/* What you can do */}
       <section>
         <h2 className="mb-6 font-display text-2xl font-bold sm:text-3xl">{t.home.whatTitle}</h2>
@@ -102,7 +112,7 @@ export function Home() {
             </li>
           ))}
         </ol>
-        {!me && <ButtonLink to="/welcome" variant="accent" size="lg" className="mt-8">{t.home.ctaProfile}</ButtonLink>}
+        {auth === 'out' && <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/signup" variant="accent" size="lg">{t.home.ctaProfile}</ButtonLink><ButtonLink to="/signin" variant="secondary" size="lg">{t.home.ctaSignIn}</ButtonLink></div>}
       </section>
     </div>
   );

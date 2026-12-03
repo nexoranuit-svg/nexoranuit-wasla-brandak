@@ -24,8 +24,10 @@ export function HelpPage() {
         <aside className="space-y-4">
           <Card className="p-5">
             <img src={kit('faq')} alt="" className="mx-auto mb-2 w-40 mix-blend-multiply" />
-            <h2 className="font-display text-lg font-bold">{t.help.today}</h2>
-            <ul className="mt-2 space-y-2 text-sm text-ink/80">{t.help.todayItems.map((x) => <li key={x} className="flex gap-2"><span className="text-teal">●</span>{x}</li>)}</ul>
+            <div className="flex flex-wrap justify-center gap-2">
+              <ButtonLink size="sm" to="/events">{t.home.ctaEvents}</ButtonLink>
+              <ButtonLink size="sm" variant="secondary" to="/people">{t.messages.findPeople}</ButtonLink>
+            </div>
           </Card>
           <div className="flex items-center gap-4 rounded-3xl bg-saffron-l p-5">
             <img src={kit('tip')} alt="" className="size-20 shrink-0 mix-blend-multiply" />

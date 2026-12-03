@@ -41,3 +41,44 @@ export function readPayload(kind: string | null, p: string | null): Preview | nu
   }
   return { kind, lang, title: s(o.n, 60), line: s(o.g, 60), description: [s(o.g, 60), s(o.b, 160)].filter(Boolean).join(' · '), label: lang === 'fr' ? 'Profil étudiant' : 'Student profile', art: 'onb-share' };
 }
+
+/* ---------- live items: /e/<uuid>, /c/<uuid>, /u/<uuid> ---------- */
+
+const SB_URL = process.env.VITE_SUPABASE_URL || 'https://hqulaiwziwkoenghhumg.supabase.co';
+const SB_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_nYvswZOqDlY_Wtlk36Wdkg_Mz_lkRx2';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function rest(path: string, init?: RequestInit) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return Array.isArray(j) ? (j[0] ?? null) : j;
+}
+
+/** Reads a shared item: from the database for id links, from the URL for older links. */
+export async function loadPreview(kind: string | null, p: string | null, acceptLanguage: string | null): Promise<Preview | null> {
+  if (!p || !UUID.test(p)) return readPayload(kind, p);
+  const lang: Lang = (acceptLanguage ?? '').toLowerCase().startsWith('en') ? 'en' : 'fr';
+  try {
+    if (kind === 'e') {
+      const o = await rest(`events?id=eq.${p}&is_published=eq.true&select=title,starts_at,location,description,category,organiser`);
+      if (!o) return null;
+      const cat: Cat = (CATS as readonly string[]).includes(o.category) ? o.category : 'meeting';
+      const iso = String(o.starts_at ?? '');
+      const line = [fmtDate(iso.slice(0, 10), lang) + (fmtTime(iso.slice(11, 16), lang) ? ' · ' + fmtTime(iso.slice(11, 16), lang) : ''), s(o.location, 80)].filter(Boolean).join(' — ');
+      return { kind: 'e', lang, title: s(o.title, 90), line, description: s(o.description, 200) || [line, s(o.organiser, 60)].filter(Boolean).join(' · '), label: CAT_LABEL[lang][cat], art: ART[cat] };
+    }
+    if (kind === 'c') {
+      const o = await rest(`clubs?id=eq.${p}&is_published=eq.true&select=name,description,category`);
+      if (!o) return null;
+      const cat: Cat = (CATS as readonly string[]).includes(o.category) ? o.category : 'meeting';
+      return { kind: 'c', lang, title: s(o.name, 60), line: s(o.description, 120), description: s(o.description, 200), label: 'Club', art: ART[cat] };
+    }
+    if (kind === 'u') {
+      const o = await rest('rpc/public_profile', { method: 'POST', body: JSON.stringify({ p_id: p }) });
+      if (!o) return null;
+      return { kind: 'u', lang, title: s(o.full_name, 60), line: s(o.program, 60), description: [s(o.program, 60), s(o.bio, 160)].filter(Boolean).join(' · '), label: lang === 'fr' ? 'Profil étudiant' : 'Student profile', art: 'onb-share' };
+    }
+  } catch { /* fall through */ }
+  return null;
+}

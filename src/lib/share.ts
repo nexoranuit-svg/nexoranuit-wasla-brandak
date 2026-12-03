@@ -1,6 +1,8 @@
 import { isCategory, type Category } from './assets';
 import { getState, type Club, type EventItem, type Profile } from './store';
 
+export const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
 /* ---------- link payloads: everything needed to open an item travels in the URL ---------- */
 
 function b64url(s: string) {
@@ -21,7 +23,7 @@ export interface PersonPayload { n: string; g: string; b: string; m: string; l?:
 
 export const encodeEvent = (e: EventItem) => b64url(JSON.stringify({ n: clip(e.title, 90), d: e.date, h: e.time, p: clip(e.place, 80), x: clip(e.description, 280), c: e.category, o: clip(e.organiser, 60), l: getState().lang } satisfies EventPayload));
 export const encodeClub = (c: Club) => b64url(JSON.stringify({ n: clip(c.name, 60), x: clip(c.description, 280), c: c.category, m: clip(c.contact, 120), l: getState().lang } satisfies ClubPayload));
-export const encodePerson = (p: Profile) => b64url(JSON.stringify({ n: clip(p.name, 60), g: clip(p.program, 60), b: clip(p.bio, 160), m: clip(p.contact, 120), l: getState().lang } satisfies PersonPayload));
+export const encodePerson = (p: Omit<Profile, 'id'>) => b64url(JSON.stringify({ n: clip(p.name, 60), g: clip(p.program, 60), b: clip(p.bio, 160), m: clip(p.contact, 120), l: getState().lang } satisfies PersonPayload));
 
 function decode<T>(s: string, check: (o: Record<string, unknown>) => boolean): T | null {
   try {
@@ -35,9 +37,10 @@ export const decodeClub = (s: string) => decode<ClubPayload>(s, (o) => str(o.n) 
 export const decodePerson = (s: string) => decode<PersonPayload>(s, (o) => str(o.n) && !!o.n && str(o.g) && str(o.b) && str(o.m));
 
 export const origin = () => window.location.origin;
-export const eventUrl = (e: EventItem) => `${origin()}/e/${encodeEvent(e)}`;
-export const clubUrl = (c: Club) => `${origin()}/c/${encodeClub(c)}`;
-export const personUrl = (p: Profile) => `${origin()}/u/${encodePerson(p)}`;
+/** Short links (/e/:id, /c/:id, /u/:id) get their own link preview image from the server. */
+export const eventUrl = (e: EventItem) => `${origin()}/e/${e.shared ? encodeEvent(e) : e.id}`;
+export const clubUrl = (c: Club) => `${origin()}/c/${c.shared ? encodeClub(c) : c.id}`;
+export const personUrl = (p: Profile) => `${origin()}/u/${p.id || encodePerson(p)}`;
 
 /* ---------- contact links ---------- */
 

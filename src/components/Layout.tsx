@@ -21,20 +21,27 @@ function LangSwitch({ className }: { className?: string }) {
 
 const section = (path: string) => '/' + (path.split('?')[0].split('/')[1] ?? '');
 
+function Badge({ n }: { n: number }) {
+  return <span className="absolute -right-1.5 -top-1 grid min-w-5 place-items-center rounded-full bg-saffron px-1 text-[11px] font-bold leading-5 text-ink ring-2 ring-paper">{n > 99 ? '99+' : n}</span>;
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useT();
   const path = usePath();
   const profile = useStore((s) => s.profile);
+  const auth = useStore((s) => s.auth);
+  const unreadM = useStore((s) => s.unreadMessages);
+  const unreadN = useStore((s) => s.unreadNotifications);
   const online = useOnline();
   const cur = section(path);
   const NAV = [
     { to: '/', label: t.nav.home, icon: ICON.home, match: ['/'] },
     { to: '/events', label: t.nav.events, icon: ICON.calendar, match: ['/events', '/e'] },
     { to: '/clubs', label: t.nav.clubs, icon: ICON.star, match: ['/clubs', '/c'] },
-    { to: '/messages', label: t.nav.messages, icon: ICON.chat, match: ['/messages', '/people', '/u'] },
+    { to: '/messages', label: t.nav.messages, icon: ICON.chat, match: ['/messages', '/people', '/u'], badge: unreadM },
     { to: '/studio', label: t.nav.studio, icon: ICON.bolt, match: ['/studio'] },
   ];
-  const TABS = [NAV[0], NAV[1], NAV[2], NAV[4], { to: '/profile', label: t.nav.profile, icon: ICON.user, match: ['/profile'] }];
+  const TABS = [NAV[0], NAV[1], NAV[2], NAV[3], { to: auth === 'in' ? '/profile' : '/signin', label: auth === 'in' ? t.nav.profile : t.nav.signIn, icon: ICON.user, match: ['/profile', '/signin', '/signup'] }];
   const active = (m: string[]) => m.includes(cur);
 
   return (
@@ -46,19 +53,24 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} aria-current={active(n.match) ? 'page' : undefined}
-                className={cx('rounded-full px-3.5 py-2 text-sm font-semibold transition', active(n.match) ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-sand-d/60 hover:text-ink')}>
-                {n.label}
+                className={cx('relative rounded-full px-3.5 py-2 text-sm font-semibold transition', active(n.match) ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-sand-d/60 hover:text-ink')}>
+                {n.label}{n.badge ? <Badge n={n.badge} /> : null}
               </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
             <Link to="/search" aria-label={t.nav.search} className={cx('rounded-full p-1.5 transition hover:bg-sand-d/60', cur === '/search' && 'bg-sand-d/70')}><Icon n={ICON.search} className="size-7" /></Link>
-            <Link to="/messages" aria-label={t.nav.messages} className="rounded-full p-1.5 transition hover:bg-sand-d/60 md:hidden"><Icon n={ICON.chat} className="size-7" /></Link>
+            <Link to="/studio" aria-label={t.nav.studio} className={cx('rounded-full p-1.5 transition hover:bg-sand-d/60 md:hidden', cur === '/studio' && 'bg-sand-d/70')}><Icon n={ICON.bolt} className="size-7" /></Link>
+            {auth === 'in' && <Link to="/notifications" aria-label={t.nav.notifications + (unreadN ? ` (${unreadN})` : '')} className={cx('relative rounded-full p-1.5 transition hover:bg-sand-d/60', cur === '/notifications' && 'bg-sand-d/70')}><Icon n={ICON.bell} className="size-7" />{unreadN ? <Badge n={unreadN} /> : null}</Link>}
             <Link to="/help" aria-label={t.nav.help} className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink/75 hover:bg-sand-d/60 hover:text-ink lg:inline-block">{t.nav.help}</Link>
             <LangSwitch className="ml-1" />
-            <Link to="/profile" aria-label={t.nav.profile} className="ml-1 hidden rounded-full ring-2 ring-transparent transition hover:ring-teal md:block">
-              {profile ? <Avatar name={profile.name} photo={profile.photo} className="size-9 text-xs" /> : <Icon n={ICON.user} className="size-9" />}
-            </Link>
+            {auth === 'in' ? (
+              <Link to="/profile" aria-label={t.nav.profile} className="ml-1 hidden rounded-full ring-2 ring-transparent transition hover:ring-teal md:block">
+                {profile ? <Avatar name={profile.name || '?'} photo={profile.photo} className="size-9 text-xs" /> : <Icon n={ICON.user} className="size-9" />}
+              </Link>
+            ) : auth === 'out' && (
+              <Link to="/signin" className="ml-1 hidden rounded-full bg-teal px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-d md:inline-block">{t.nav.signIn}</Link>
+            )}
           </div>
         </div>
         {!online && (
@@ -92,8 +104,8 @@ export function Layout({ children }: { children: ReactNode }) {
           {TABS.map((n) => {
             const on = active(n.match);
             return (
-              <Link key={n.to} to={n.to} aria-current={on ? 'page' : undefined} className="flex flex-col items-center gap-1 py-2">
-                <Icon n={n.icon} className={cx('size-7 transition', on ? '' : 'opacity-45 grayscale')} />
+              <Link key={n.to} to={n.to} aria-current={on ? 'page' : undefined} className="relative flex flex-col items-center gap-1 py-2">
+                <span className="relative"><Icon n={n.icon} className={cx('size-7 transition', on ? '' : 'opacity-45 grayscale')} />{'badge' in n && n.badge ? <Badge n={n.badge} /> : null}</span>
                 <span className={cx('text-[11px] font-semibold', on ? 'text-teal-d' : 'text-muted')}>{n.label}</span>
               </Link>
             );

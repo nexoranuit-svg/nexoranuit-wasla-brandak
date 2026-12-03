@@ -8,21 +8,30 @@ ready-made cards. Live at <https://wasla-brandak.vercel.app/>, in English and Fr
 
 | | |
 |---|---|
-| **Events** | Create an event, browse and search events, mark "I'm going", add it to a calendar (`.ics` with a reminder), share its link. |
-| **Clubs** | Start a club, join one, contact it (WhatsApp, email or link), list its events. |
-| **Classmates** | Create a profile with a photo, show a QR code, add classmates by scanning theirs, message them on WhatsApp or by email. |
-| **Cards** | Every event, club and profile comes with cards that are generated automatically: poster, social post, story, countdown, "I'll be there" card, link preview, recruitment poster, member card, club programme, student card, QR card. |
-| **Design Studio** | Pick a card, fill it from an event, club or profile, edit text, date, place and image, preview it live, then download PNG, export SVG or share it. |
+| **Account** | Sign up with email and password (email confirmation), sign in, reset a forgotten password. |
+| **Events** | Browse and search the campus event directory, create an event (with an optional number of places), register in one tap, cancel, add it to a calendar (`.ics`), share its link. Organisers see who registered. |
+| **Clubs** | Start a club, join or leave one, see its members and events. Members are notified when the club posts an event. |
+| **Students** | Profile with photo, student directory search, add classmates (also by QR code), and real-time messaging inside Wasla. |
+| **Notifications** | Registrations, new club members, club events and new classmates, live with unread badges. |
+| **Cards** | Every event, club and profile comes with generated cards: poster, social post, story, countdown, "I'll be there" card, link preview, recruitment poster, member card, club programme, student card, QR card. |
+| **Design Studio** | Pick a card, fill it from an event, club or profile, edit it, then download PNG, export SVG or share it. |
 
-## How it works today
+## Backend (Supabase)
 
-- Everything is stored **on the device** (browser `localStorage`). There is no account and no server-side database.
-- Events, clubs and profiles travel between students through **links and QR codes**: the link itself carries the item
-  (`/e/…`, `/c/…`, `/u/…`), and opening it lets the receiver save it.
-- Shared links get a **real preview image**: `api/share.ts` adds the right Open Graph tags and `api/og.ts`
-  draws a 1200×630 card for that event, club or profile.
-- Not available yet, because they need a backend: in-app chat, a campus-wide event directory, notifying organisers of sign-ups.
-  The app says so where it matters and does not simulate them.
+- **Auth**: Supabase email + password. A profile row is created by a trigger from the sign-up data.
+- **Database** (Postgres, row-level security on every table): `profiles`, `clubs`, `club_members`, `events`,
+  `event_registrations`, `contacts`, `conversations`, `conversation_members`, `messages`, `notifications`.
+  Triggers keep counters (`going_count`, `members_count`) and write notifications; places and past events are
+  enforced by the database (`event_full`, `event_past`). Counters are not writable by clients.
+- **Realtime**: `messages` and `notifications` are streamed to the app (chat, badges).
+- **Storage**: public `avatars` bucket; each student can only write in their own folder (2 MB, JPEG/PNG/WebP).
+- Shared links (`/e/<id>`, `/c/<id>`, `/u/<id>`) open the live item; `api/share.ts` and `api/og.ts` read it from
+  Supabase to build the link preview. Older links that carry the item in the URL still open read-only.
+- The client uses the project's public (publishable) key in `src/lib/supabase.ts`; override it with
+  `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`. Schema history: the project's Supabase migrations.
+
+**Dashboard settings to keep in place** (Authentication → URL configuration): Site URL `https://wasla-brandak.vercel.app`
+and redirect URL `https://wasla-brandak.vercel.app/**`, so confirmation and password-reset emails open the app.
 
 ## Design notes: how the Brandak designs are used
 
@@ -62,10 +71,10 @@ npm run build   # type-check + production build
 React 18 + TypeScript + Vite 5, styled with Tailwind CSS 4. Fonts (Sora, Inter) are self-hosted and embedded in exported SVG/PNG files.
 
 ```
-src/lib/        store (on-device data), router, i18n (en/fr), share links, calendar
+src/lib/        supabase client, store (data + realtime), router, i18n (en/fr), share links, calendar
 src/cards/      SVG card templates, QR codes, PNG/SVG export
 src/components/ layout, UI primitives, card preview/gallery, pickers
-src/pages/      home, welcome, events, clubs, profile & classmates, messages, search, studio, help
+src/pages/      home, welcome, auth, events, clubs, profile & classmates, messages, search, studio, help
 api/            link previews (Vercel functions)
 public/kit/     Brandak designs exported for Wasla (converted by convert.py)
 ```

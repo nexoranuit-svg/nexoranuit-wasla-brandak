@@ -1,6 +1,6 @@
 // Link-preview image (1200×630) for shared events, clubs and profiles, in the Wasla × Brandak style.
 import { ImageResponse } from '@vercel/og';
-import { readPayload } from './_payload.js';
+import { loadPreview } from './_payload.js';
 
 type Node = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({ type, props: { style, children, ...extra } });
@@ -14,7 +14,7 @@ const font = (origin: string, f: string) => {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const origin = `${url.protocol}//${url.host}`;
-  const v = readPayload(url.searchParams.get('k'), url.searchParams.get('p'));
+  const v = await loadPreview(url.searchParams.get('k'), url.searchParams.get('p'), request.headers.get('accept-language'));
   if (!v) return Response.redirect(`${origin}/kit/og-home.png`, 302);
   const [sora, inter5, inter7] = await Promise.all([font(origin, 'sora-800.woff'), font(origin, 'inter-500.woff'), font(origin, 'inter-700.woff')]);
   const size = v.title.length > 60 ? 50 : v.title.length > 34 ? 60 : 72;
@@ -40,6 +40,6 @@ export async function GET(request: Request) {
   return new ImageResponse(tree as never, {
     width: 1200, height: 630,
     fonts: [{ name: 'Sora', data: sora, weight: 800, style: 'normal' }, { name: 'Inter', data: inter5, weight: 500, style: 'normal' }, { name: 'Inter', data: inter7, weight: 700, style: 'normal' }],
-    headers: { 'cache-control': 'public, max-age=86400, s-maxage=604800, immutable' },
+    headers: { 'cache-control': 'public, max-age=3600, s-maxage=3600' },
   });
 }
