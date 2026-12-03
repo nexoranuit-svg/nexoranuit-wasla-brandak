@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-teal: #0e7c7b;
+  --color-teal-d: #0a5d5c;
+  --color-teal-l: #e3f1ef;
+  --color-saffron: #f2a541;
+  --color-saffron-l: #fdf0dc;
+  --color-ink: #10233a;
+  --color-sand: #f6efe3;
+  --color-sand-d: #ece1cd;
+  --color-paper: #fffdf9;
+  --color-muted: #55636f;
+  --color-line: rgb(16 35 58 / 0.12);
+  --font-display: "Sora", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --spacing-13: 3.25rem;
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-sand font-sans text-ink antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-saffron); outline-offset: 2px; }
+  input[type="date"], input[type="time"] { min-height: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

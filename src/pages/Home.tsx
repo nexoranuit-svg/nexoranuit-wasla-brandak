@@ -1,0 +1,107 @@
+import { useMemo } from 'react';
+import { ICON, kit } from '../lib/assets';
+import { fill, useT } from '../lib/i18n';
+import { daysUntil } from '../lib/format';
+import { Link } from '../lib/router';
+import { useStore } from '../lib/store';
+import { ButtonLink, Card, Icon } from '../components/ui';
+import { byDate, EventCard } from './Events';
+import { ClubCard } from './Clubs';
+
+const FEATURE_ART: Record<string, [string, string]> = {
+  events: ['onb-explore', '/events'], clubs: ['onb-share', '/clubs'], profile: ['empty-messages', '/profile#qr'], studio: ['sent', '/studio'],
+};
+
+export function Home() {
+  const { t } = useT();
+  const me = useStore((s) => s.profile);
+  const events = useStore((s) => s.events);
+  const going = useStore((s) => s.going);
+  const clubs = useStore((s) => s.clubs);
+  const joined = useStore((s) => s.joined);
+  const next = useMemo(() => events.filter((e) => going.includes(e.id) && daysUntil(e.date) >= 0).sort(byDate).slice(0, 4), [events, going]);
+  const myClubs = useMemo(() => clubs.filter((c) => joined.includes(c.id)).slice(0, 3), [clubs, joined]);
+  const active = !!me || events.length > 0 || clubs.length > 0;
+
+  return (
+    <div className="space-y-14 sm:space-y-20">
+      {/* What Wasla is, in one look */}
+      <section className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr]">
+        <div>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[.14em] text-teal">{t.home.eyebrow}</p>
+          {me && <p className="mb-2 font-display text-lg font-semibold text-teal-d">{fill(t.home.hello, { name: me.name.split(' ')[0] })} 👋</p>}
+          <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{t.home.title}</h1>
+          <p className="mt-4 max-w-xl text-lg text-ink/80 sm:text-xl">{t.home.lead}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <ButtonLink size="lg" to="/events">{t.home.ctaEvents}</ButtonLink>
+            <ButtonLink size="lg" variant="accent" to="/clubs">{t.home.ctaClubs}</ButtonLink>
+            {!me && <ButtonLink size="lg" variant="secondary" to="/welcome">{t.home.ctaProfile}</ButtonLink>}
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-md">
+          <div className="absolute inset-6 rounded-full bg-teal-l" aria-hidden />
+          <img src={kit('onb-welcome')} alt="" className="relative w-full mix-blend-multiply" />
+          <img src={kit('app-icon')} alt="" className="absolute -bottom-2 left-2 size-24 rounded-[28%] shadow-xl sm:size-28" />
+        </div>
+      </section>
+
+      {/* The person's own campus, once they use the app */}
+      {active && (
+        <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <div>
+            <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl font-bold">{t.home.upcoming}</h2><Link to="/events" className="text-sm font-semibold text-teal-d hover:underline">{t.common.seeAll} →</Link></div>
+            {next.length ? <div className="grid gap-3">{next.map((e) => <EventCard key={e.id} e={e} />)}</div>
+              : <Card className="flex items-center gap-4 p-5"><img src={kit('art-planning')} alt="" className="size-16 mix-blend-multiply" /><div><p className="text-muted">{t.home.noUpcoming}</p><Link to="/events" className="font-semibold text-teal-d hover:underline">{t.home.ctaEvents} →</Link></div></Card>}
+          </div>
+          <div className="space-y-6">
+            <div>
+              <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl font-bold">{t.home.yourClubs}</h2><Link to="/clubs" className="text-sm font-semibold text-teal-d hover:underline">{t.common.seeAll} →</Link></div>
+              {myClubs.length ? <div className="grid gap-3">{myClubs.map((c) => <ClubCard key={c.id} c={c} />)}</div>
+                : <Card className="p-5"><p className="text-muted">{t.home.noClubs}</p><Link to="/clubs" className="font-semibold text-teal-d hover:underline">{t.home.ctaClubs} →</Link></Card>}
+            </div>
+            <div>
+              <h2 className="mb-3 font-display text-lg font-bold">{t.home.quick}</h2>
+              <div className="grid grid-cols-2 gap-2">
+                {([[ICON.calendar, t.home.qNewEvent, '/events/new'], [ICON.star, t.home.qNewClub, '/clubs/new'], [ICON.card, t.home.qQr, '/profile#qr'], [ICON.bolt, t.home.qStudio, '/studio']] as const).map(([i, l, to]) => (
+                  <Link key={to} to={to} className="flex items-center gap-2.5 rounded-2xl bg-paper p-3 text-sm font-semibold ring-1 ring-line transition hover:ring-teal"><Icon n={i} className="size-8" />{l}</Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* What you can do */}
+      <section>
+        <h2 className="mb-6 font-display text-2xl font-bold sm:text-3xl">{t.home.whatTitle}</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {t.home.features.map((f) => {
+            const [art, to] = FEATURE_ART[f.k];
+            return (
+              <Link key={f.k} to={to} className="group flex flex-col rounded-3xl bg-paper p-5 ring-1 ring-line transition hover:-translate-y-1 hover:shadow-xl hover:ring-ink/20">
+                <img src={kit(art)} alt="" className="mx-auto mb-3 size-36 mix-blend-multiply transition group-hover:scale-105" />
+                <h3 className="font-display text-lg font-bold">{f.title}</h3>
+                <p className="mt-1 flex-1 text-sm text-muted">{f.text}</p>
+                <span className="mt-4 text-sm font-semibold text-teal-d">{f.cta} →</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="rounded-[2rem] bg-ink p-6 text-paper sm:p-10">
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{t.home.howTitle}</h2>
+        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+          {t.home.how.map(([h, p], i) => (
+            <li key={h} className="flex gap-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-saffron font-display font-bold text-ink">{i + 1}</span>
+              <div><b className="font-display text-lg">{h}</b><p className="mt-1 text-paper/75">{p}</p></div>
+            </li>
+          ))}
+        </ol>
+        {!me && <ButtonLink to="/welcome" variant="accent" size="lg" className="mt-8">{t.home.ctaProfile}</ButtonLink>}
+      </section>
+    </div>
+  );
+}

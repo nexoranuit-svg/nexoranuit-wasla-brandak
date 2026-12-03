@@ -1,0 +1,32 @@
+// Serves the app for /e/…, /c/… and /u/… links with meta tags that describe the shared item,
+// so messengers and social networks show a proper preview card instead of a bare link.
+import { readPayload } from './_payload.js';
+
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const kind = url.searchParams.get('k');
+  const p = url.searchParams.get('p');
+  const origin = `${url.protocol}//${url.host}`;
+  const res = await fetch(`${origin}/index.html`);
+  let html = await res.text();
+  const v = readPayload(kind, p);
+  if (v && p && kind) {
+    const title = `${v.title} — Wasla`;
+    const page = `${origin}/${kind}/${p}`;
+    const image = `${origin}/api/og?k=${kind}&p=${encodeURIComponent(p)}`;
+    const desc = v.description || v.line;
+    const set = (re: RegExp, tag: string) => { html = re.test(html) ? html.replace(re, tag) : html.replace('</head>', tag + '</head>'); };
+    set(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+    set(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
+    set(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(page)}" />`);
+    set(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(title)}" />`);
+    set(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(desc)}" />`);
+    set(/<meta property="og:image" [^>]*>/, `<meta property="og:image" content="${esc(image)}" />`);
+    set(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${esc(title)}" />`);
+    set(/<meta name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${esc(image)}" />`);
+    html = html.replace(/<html lang="[a-z]+"/, `<html lang="${v.lang}"`);
+  }
+  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=3600' } });
+}

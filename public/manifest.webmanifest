@@ -1,0 +1,12 @@
+{
+  "name": "Wasla — Campus life at FST",
+  "short_name": "Wasla",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6EFE3",
+  "theme_color": "#0E7C7B",
+  "icons": [
+    { "src": "/kit/app-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/brand/logo-mark.png", "sizes": "940x944", "type": "image/png", "purpose": "any" }
+  ]
+}
