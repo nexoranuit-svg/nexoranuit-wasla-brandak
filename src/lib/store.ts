@@ -252,8 +252,8 @@ export async function setGoing(id: string, on: boolean) {
   const uid = state.userId;
   if (!uid) throw new Error('not_signed_in');
   if (on) {
-    const { error } = await sb.from('event_registrations').upsert({ event_id: id, user_id: uid, status: 'registered' }, { onConflict: 'event_id,user_id' });
-    if (error) throw error;
+    const { error } = await sb.from('event_registrations').insert({ event_id: id });
+    if (error && error.code !== '23505') throw error; // 23505: already registered
   } else {
     const { error } = await sb.from('event_registrations').delete().eq('event_id', id).eq('user_id', uid);
     if (error) throw error;
@@ -262,12 +262,53 @@ export async function setGoing(id: string, on: boolean) {
   await fetchEvent(id); // fresh attendee count
 }
 
-export interface Attendee extends Profile { at: string }
+export interface Attendee extends Profile { at: string; checkedInAt?: string }
 export async function fetchAttendees(eventId: string): Promise<Attendee[]> {
   const { data, error } = await sb.from('event_registrations')
-    .select(`created_at, user:profiles!event_registrations_user_id_fkey(${PROFILE_COLS})`).eq('event_id', eventId).eq('status', 'registered').order('created_at');
+    .select(`created_at, checked_in_at, user:profiles!event_registrations_user_id_fkey(${PROFILE_COLS})`).eq('event_id', eventId).eq('status', 'registered').order('created_at');
   if (error) throw error;
-  return (data ?? []).map((r) => ({ ...toProfile((r as Row).user as Row), at: s((r as Row).created_at) }));
+  return (data ?? []).map((r) => ({ ...toProfile((r as Row).user as Row), at: s((r as Row).created_at), checkedInAt: ((r as Row).checked_in_at as string) || undefined }));
+}
+
+/* ---------- tickets ---------- */
+
+/** The signed-in student's own registration for an event: its ticket code and check-in state. */
+export interface MyTicket { code: string; registeredAt: string; checkedInAt?: string }
+export async function fetchMyTicket(eventId: string): Promise<MyTicket | null> {
+  if (!state.userId) return null;
+  const { data, error } = await sb.from('event_registrations').select('ticket_code, created_at, checked_in_at')
+    .eq('event_id', eventId).eq('user_id', state.userId).eq('status', 'registered').maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const r = data as Row;
+  return { code: s(r.ticket_code), registeredAt: s(r.created_at), checkedInAt: (r.checked_in_at as string) || undefined };
+}
+
+export interface TicketCheck {
+  status: 'valid' | 'invalid';
+  role?: 'organiser' | 'holder' | 'public';
+  event?: { id: string; title: string; startsAt: string; location: string; organiser: string };
+  checkedIn?: boolean;
+  code?: string; registeredAt?: string; checkedInAt?: string;
+  attendee?: { id: string; name: string; program: string; photo?: string };
+}
+export async function verifyTicket(code: string): Promise<TicketCheck> {
+  const { data, error } = await sb.rpc('verify_ticket', { p_code: code });
+  if (error) throw error;
+  const r = (data ?? {}) as Row;
+  if (r.status !== 'valid') return { status: 'invalid' };
+  const e = r.event as Row, a = r.attendee as Row | undefined;
+  return {
+    status: 'valid', role: r.role as TicketCheck['role'], checkedIn: !!r.checked_in,
+    event: { id: s(e.id), title: s(e.title), startsAt: s(e.starts_at), location: s(e.location), organiser: s(e.organiser) },
+    code: (r.code as string) || undefined, registeredAt: (r.registered_at as string) || undefined, checkedInAt: (r.checked_in_at as string) || undefined,
+    attendee: a ? { id: s(a.id), name: s(a.name), program: s(a.program), photo: (a.avatar_url as string) || undefined } : undefined,
+  };
+}
+export async function setCheckIn(code: string, on: boolean): Promise<string | null> {
+  const { data, error } = await sb.rpc('set_ticket_check_in', { p_code: code, p_in: on });
+  if (error) throw error;
+  return (data as string | null) ?? null;
 }
 
 /* ---------- clubs ---------- */

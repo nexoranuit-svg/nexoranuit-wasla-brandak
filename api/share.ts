@@ -2,6 +2,8 @@
 // so messengers and social networks show a proper preview card instead of a bare link.
 import { loadPreview } from './_payload.js';
 
+/** Short, stable FNV-1a hash of a string. */
+const hash = (str: string) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export async function GET(request: Request) {
@@ -15,7 +17,9 @@ export async function GET(request: Request) {
   if (v && p && kind) {
     const title = `${v.title} — Wasla`;
     const page = `${origin}/${kind}/${p}`;
-    const image = `${origin}/api/og?k=${kind}&p=${encodeURIComponent(p)}`;
+    // The version changes whenever what the card shows changes, so an edited event gets a fresh preview image.
+    const ver = hash([v.title, v.line, v.label, v.art, v.lang].join('|'));
+    const image = `${origin}/api/og?k=${kind}&p=${encodeURIComponent(p)}&l=${v.lang}&v=${ver}`;
     const desc = v.description || v.line;
     const set = (re: RegExp, tag: string) => { html = re.test(html) ? html.replace(re, tag) : html.replace('</head>', tag + '</head>'); };
     set(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);

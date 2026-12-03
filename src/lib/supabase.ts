@@ -24,6 +24,7 @@ export function errCode(e: unknown): string {
   if (m.includes('rate limit') || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'rateLimit';
   if (m.includes('email address') && m.includes('invalid')) return 'badEmail';
   if (m.includes('failed to fetch') || m.includes('network')) return 'network';
-  if (code === '42501' || m.includes('row-level security')) return 'forbidden';
+  if (m.includes('ticket_invalid')) return 'ticketInvalid';
+  if (code === '42501' || m.includes('row-level security') || m.includes('forbidden')) return 'forbidden';
   return 'generic';
 }

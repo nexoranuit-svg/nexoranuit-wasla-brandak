@@ -41,6 +41,7 @@ export const origin = () => window.location.origin;
 export const eventUrl = (e: EventItem) => `${origin()}/e/${e.shared ? encodeEvent(e) : e.id}`;
 export const clubUrl = (c: Club) => `${origin()}/c/${c.shared ? encodeClub(c) : c.id}`;
 export const personUrl = (p: Profile) => `${origin()}/u/${p.id || encodePerson(p)}`;
+export const ticketUrl = (code: string) => `${origin()}/t/${code}`;
 
 /* ---------- contact links ---------- */
 

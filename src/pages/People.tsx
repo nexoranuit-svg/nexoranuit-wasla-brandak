@@ -102,7 +102,7 @@ export function ProfilePage() {
   const going = useStore((s) => s.going.length);
   const joined = useStore((s) => s.joined.length);
   const classmates = useStore((s) => s.classmates);
-  const data = useMemo(() => (me ? fromProfile(me, lang) : null), [me, lang]);
+  const data = useMemo(() => (me ? fromProfile(me, lang, { events: going, clubs: joined, classmates: classmates.length }) : null), [me, lang, going, joined, classmates.length]);
   useEffect(() => { if (me && location.hash === '#qr') setTimeout(() => document.getElementById('qr')?.scrollIntoView({ behavior: 'smooth' }), 50); }, [me]);
   useEffect(() => { if (me && (!me.name || !me.program)) navigate('/profile/edit', { replace: true }); }, [me]);
   if (!ok || !me || !data) return <Loading label={t.common.loading} />;

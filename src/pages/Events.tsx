@@ -5,11 +5,12 @@ import { daysUntil, fmtDate, fmtDay, fmtTime, plusDays } from '../lib/format';
 import { Link, match, navigate, query } from '../lib/router';
 import { decodeEvent, downloadBlob, eventUrl, icsFor, isUuid, shareLink, slug } from '../lib/share';
 import { createEvent, deleteEvent, fetchAttendees, fetchEvent, loadPublic, setGoing, updateEvent, useStore, type Attendee, type EventInput, type EventItem } from '../lib/store';
-import { fromEvent } from '../cards/data';
+import { fromEvent, fromTicket } from '../cards/data';
 import { CardActions, CardGallery, CardPreview } from '../components/CardPreview';
 import { CategoryPicker } from '../components/pickers';
 import { Avatar, Button, ButtonLink, Card, cx, EmptyState, errText, Field, Icon, Input, Loading, PageHeader, Pill, requireAuth, Select, Textarea, toast } from '../components/ui';
 import { NotFound } from './Help';
+import { MyTicketSection, useMyTicket } from './Tickets';
 
 export function useDayLabel() {
   const { t } = useT();
@@ -241,17 +242,28 @@ function EventHero({ e, children }: { e: EventItem; children?: ReactNode }) {
 function Attendees({ id, count }: { id: string; count: number }) {
   const { t } = useT();
   const [list, setList] = useState<Attendee[] | null>(null);
-  useEffect(() => { fetchAttendees(id).then(setList).catch(() => setList([])); }, [id, count]);
+  useEffect(() => {
+    const load = () => fetchAttendees(id).then(setList).catch(() => setList([]));
+    load();
+    // tickets are checked in from another page (or phone): refresh when coming back
+    const f = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [id, count]);
+  const inCount = list?.filter((a) => a.checkedInAt).length ?? 0;
   return (
     <Card className="p-5 sm:p-6">
-      <div className="mb-1 flex items-baseline justify-between gap-3"><h2 className="font-display text-lg font-bold">{t.event.attendees}</h2><span className="text-sm font-semibold text-teal-d">{fill(t.events.goingCount, { n: count })}</span></div>
-      <p className="mb-4 text-xs text-muted">{t.event.organiserOnly}</p>
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><h2 className="font-display text-lg font-bold">{t.event.attendees}</h2>
+        <span className="text-sm font-semibold text-teal-d">{fill(t.events.goingCount, { n: count })}{list && list.length > 0 ? ` · ${fill(t.ticket.checkedCount, { n: inCount })}` : ''}</span></div>
+      <p className="text-xs text-muted">{t.event.organiserOnly}</p>
+      <p className="mb-4 mt-2 flex items-start gap-2 rounded-2xl bg-sand px-3 py-2.5 text-sm text-ink/80"><img src={kit('qr-card')} alt="" className="size-9 shrink-0 mix-blend-multiply" />{t.ticket.scanHint}</p>
       {!list ? <Loading label={t.common.loading} /> : list.length === 0 ? <p className="text-muted">{t.event.noAttendees}</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {list.map((a) => (
             <li key={a.id}><Link to={`/people/${a.id}`} className="flex items-center gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-line hover:ring-teal">
               <Avatar name={a.name} photo={a.photo} className="size-10 text-sm" />
-              <span className="min-w-0"><b className="block truncate text-sm">{a.name}</b><span className="block truncate text-xs text-muted">{a.program}</span></span>
+              <span className="min-w-0 flex-1"><b className="block truncate text-sm">{a.name}</b><span className="block truncate text-xs text-muted">{a.program}</span></span>
+              {a.checkedInAt && <Pill tone="teal" className="shrink-0">✓ {t.ticket.checkedIn}</Pill>}
             </Link></li>
           ))}
         </ul>
@@ -268,6 +280,7 @@ export function EventDetail({ id }: { id: string }) {
   const club = useStore((s) => s.clubs.find((c) => c.id === e?.clubId));
   const me = useStore((s) => s.profile);
   const [busy, setBusy] = useState(false);
+  const tk = useMyTicket(id, going);
   const data = useMemo(() => (e ? fromEvent(e, lang, me) : null), [e, lang, me]);
   if (loading) return <Loading label={t.common.loading} />;
   if (!e || !data) return <NotFound title={t.event.notFound} text={t.event.notFoundText} />;
@@ -295,7 +308,8 @@ export function EventDetail({ id }: { id: string }) {
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {mine && <Pill tone="saffron" className="h-11 px-4 text-sm">{t.event.yourEvent}</Pill>}
           {going ? (
-            <><Pill tone="teal" className="h-11 px-4 text-sm">✓ {t.event.youGo}</Pill><Button variant="ghost" disabled={busy} onClick={() => register(false)}>{t.event.notGoing}</Button></>
+            <><Button size="lg" onClick={() => document.getElementById('my-ticket')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t.ticket.show}</Button>
+              <Pill tone="teal" className="h-11 px-4 text-sm">✓ {t.event.youGo}</Pill><Button variant="ghost" disabled={busy} onClick={() => register(false)}>{t.event.notGoing}</Button></>
           ) : !mine && !past && (
             <Button size="lg" disabled={busy || full} onClick={() => register(true)}>{full ? t.events.full : busy ? t.common.loading : t.event.going}</Button>
           )}
@@ -304,6 +318,8 @@ export function EventDetail({ id }: { id: string }) {
         </div>
         <p className="mt-4 text-sm font-semibold text-teal-d">{fill(t.events.goingCount, { n: e.goingCount })}{e.capacity ? ` · ${full ? t.events.full : (e.capacity - e.goingCount === 1 ? t.events.spotLeft1 : fill(t.events.spotsLeft, { n: e.capacity - e.goingCount }))}` : ''}</p>
       </EventHero>
+
+      {going && <MyTicketSection e={e} tk={tk} />}
 
       {(e.description || club) && (
         <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
@@ -317,7 +333,7 @@ export function EventDetail({ id }: { id: string }) {
       <section>
         <h2 className="font-display text-2xl font-bold">{t.event.cards}</h2>
         <p className="mb-5 mt-1 text-muted">{t.event.cardsLead}</p>
-        <Card className="p-4 sm:p-6"><CardGallery ids={['poster', 'post', 'story', 'countdown', 'og', 'ticket']} data={data} name={e.title} studioBase={`/studio?src=event:${e.id}`} /></Card>
+        <Card className="p-4 sm:p-6"><CardGallery ids={['poster', 'post', 'story', 'countdown', ...(e.capacity ? ['spots' as const] : []), 'going', 'og']} data={data} name={e.title} studioBase={`/studio?src=event:${e.id}`} /></Card>
       </section>
 
       {mine && (
@@ -338,13 +354,15 @@ export function EventGoing({ id }: { id: string }) {
   const { e, loading } = useEvent(id);
   const me = useStore((s) => s.profile);
   const going = useStore((s) => s.going);
+  const tk = useMyTicket(id, going.includes(id));
   const data = useMemo(() => (e ? fromEvent(e, lang, me) : null), [e, lang, me]);
+  const ticketData = useMemo(() => (e && tk ? fromTicket(e, lang, me, tk) : null), [e, lang, me, tk]);
   if (loading) return <Loading label={t.common.loading} />;
   if (!e || !data) return <NotFound title={t.event.notFound} text={t.event.notFoundText} />;
   const first = going.length === 1 && going[0] === id;
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
-      <div>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+      <div className="space-y-4">
         <Card className="p-6 text-center sm:p-10">
           <img src={kit('sent')} alt="" className="mx-auto size-44 mix-blend-multiply" />
           <h1 className="mt-2 font-display text-3xl font-extrabold">{t.confirm.title}</h1>
@@ -353,19 +371,31 @@ export function EventGoing({ id }: { id: string }) {
             <Button size="lg" onClick={() => downloadBlob(new Blob([icsFor(e, eventUrl(e))], { type: 'text/calendar' }), `${slug(e.title)}.ics`)}>{t.event.calendar}</Button>
             <ButtonLink size="lg" variant="secondary" to={`/events/${id}`}>{t.confirm.back}</ButtonLink>
           </div>
-          <p className="mx-auto mt-6 max-w-lg rounded-2xl bg-saffron-l p-3 text-sm text-ink/85">{t.confirm.note}</p>
         </Card>
         {first && (
-          <Card className="mt-4 flex items-center gap-4 p-5">
+          <Card className="flex items-center gap-4 p-5">
             <img src={kit('badge')} alt="" className="size-20" />
             <div><b className="font-display text-lg">{t.confirm.badge}</b><p className="text-muted">{t.confirm.badgeText}</p></div>
           </Card>
         )}
+        <Card className="p-5 sm:p-6">
+          <h2 className="font-display text-lg font-bold">{t.confirm.ticket}</h2>
+          <p className="mb-4 mt-1 text-sm text-muted">{t.confirm.note}</p>
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <div className="mx-auto w-44 sm:w-full"><CardPreview id="going" data={data} /></div>
+            <CardActions id="going" data={data} name={e.title} studioHref={`/studio?src=event:${id}&t=going`} compact />
+          </div>
+        </Card>
       </div>
       <aside className="space-y-3">
-        <h2 className="font-display text-lg font-bold">{t.confirm.ticket}</h2>
-        <CardPreview id="ticket" data={data} />
-        <CardActions id="ticket" data={data} name={e.title} studioHref={`/studio?src=event:${id}&t=ticket`} compact />
+        <h2 className="font-display text-lg font-bold">{t.ticket.yours}</h2>
+        <p className="text-sm text-muted">{t.ticket.yoursLead}</p>
+        {ticketData ? (
+          <>
+            <CardPreview id="ticket" data={ticketData} />
+            <CardActions id="ticket" data={ticketData} name={e.title} compact />
+          </>
+        ) : tk === undefined ? <Loading label={t.common.loading} /> : null}
       </aside>
     </div>
   );

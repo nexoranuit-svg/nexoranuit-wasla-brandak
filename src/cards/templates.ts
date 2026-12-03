@@ -3,10 +3,11 @@ import type { Category } from '../lib/assets';
 import { daysUntil, fmtDate, fmtTime, initials } from '../lib/format';
 import { qrPath } from './qr';
 
-export type TemplateId = 'poster' | 'post' | 'story' | 'countdown' | 'ticket' | 'og' | 'invite' | 'member' | 'programme' | 'profile' | 'qr';
+export type TemplateId = 'poster' | 'post' | 'story' | 'countdown' | 'spots' | 'going' | 'ticket' | 'certificate' | 'og' | 'invite' | 'member' | 'programme' | 'profile' | 'qr';
 
 export const SIZES: Record<TemplateId, [number, number]> = {
-  poster: [1080, 1350], post: [1080, 1080], story: [1080, 1920], countdown: [1080, 1350], ticket: [1080, 1350], og: [1200, 630],
+  poster: [1080, 1350], post: [1080, 1080], story: [1080, 1920], countdown: [1080, 1350], spots: [1080, 1350], going: [1080, 1350], ticket: [1080, 1350],
+  certificate: [1600, 1131], og: [1200, 630],
   invite: [1080, 1350], member: [1080, 1350], programme: [1080, 1350], profile: [1080, 1350], qr: [1080, 1350],
 };
 
@@ -28,7 +29,16 @@ export interface CardData {
   logo: string; // wordmark for light backgrounds
   logoOnDark: string; // wordmark for dark backgrounds
   mark: string;
+  /** A real registration: unique code, verification link and check-in state. */
+  ticket?: { code: string; url: string; checkedInAt?: string };
+  /** Places left for an event with a capacity. */
+  spots?: { left: number; capacity: number };
+  /** Live figures shown on the student card. */
+  stats?: { events: number; clubs: number; classmates: number };
 }
+
+/** 16 hex characters shown as 4 groups: 3F9A-0C21-77BE-41D2. */
+export const fmtCode = (c: string) => (c.match(/.{1,4}/g) ?? []).join('-');
 
 const C = { teal: '#0E7C7B', tealD: '#0A5D5C', tealL: '#E3F1EF', saffron: '#F2A541', ink: '#10233A', sand: '#F6EFE3', paper: '#FFFDF9', muted: '#5D6B7A', mist: '#CBD8DC' };
 const DISPLAY = "Sora, 'Inter', Arial, sans-serif";
@@ -174,7 +184,7 @@ ${text(90, 1270, place, 30, C.muted)}${img(d.mark, 930, 1210, 60, 60)}`);
     }
 
     /* Repurposed from the Brandak "J'y serai" (I'm attending) card */
-    case 'ticket': {
+    case 'going': {
       const t = fit(title, 860, [44, 38, 34], 2, 0.6);
       return svg(id, `<rect width="1080" height="1350" fill="${C.ink}"/>
 ${img(d.logoOnDark, 70, 64, 200, 63)}<circle cx="990" cy="96" r="14" fill="${C.saffron}"/>
@@ -183,6 +193,82 @@ ${photoOrInitials(u + 'p', d, 70, 170, 940, 700, 28, name)}
 <text x="70" y="${930 + t.size * 0.3}" font-family="${BODY}" font-size="${t.size}" font-weight="700" fill="${C.saffron}">${tspans(t.lines, 70, t.size * 1.15)}</text>
 <text x="70" y="1180" font-family="${DISPLAY}" font-size="150" font-weight="800" fill="${C.paper}" letter-spacing="-4">${tspans(wrap(L.going, 600, 150, 2, 0.55), 70, 140)}</text>
 ${text(1010, 1220, name, 34, C.paper, { w: 700, anchor: 'end' })}${text(1010, 1262, place, 26, C.mist, { anchor: 'end' })}`);
+    }
+
+    /* Registration ticket: the Brandak "Place prise. Par moi." ticket (#148), with the QR stub of the boarding-pass design (#90).
+       Every value is the student's real registration; the QR opens the verification page for this ticket. */
+    case 'ticket': {
+      const tk = d.ticket;
+      const t = fit(title, 860, [60, 52, 46, 40, 36], 2, 0.6);
+      const head = L.ticketHead.split('\n');
+      const who = wrap(name, 520, 40, 1, 0.6)[0] ?? '';
+      // "checked in" stamp, top-right of the ticket, clear of the title
+      const stamp = tk?.checkedInAt ? `<g transform="rotate(-10 850 448)"><rect x="690" y="404" width="320" height="88" rx="14" fill="${C.ink}" stroke="${C.saffron}" stroke-width="7"/>` +
+        text(850, 446, L.checkedIn.toUpperCase(), 30, C.saffron, { w: 800, anchor: 'middle', ls: 3 }) + text(850, 478, fmtDate(tk.checkedInAt.slice(0, 10), d.lang), 20, C.saffron, { w: 600, anchor: 'middle' }) + `</g>` : '';
+      return svg(id, `<rect width="1080" height="1350" fill="${C.sand}"/>
+${img(d.logo, 70, 64, 200, 63)}${pill(1010, 66, L.ticket.toUpperCase(), C.ink, C.paper, 22, 'end')}
+${text(70, 238, head[0] ?? '', 88, C.ink, { w: 800, font: DISPLAY, ls: -2 })}${text(70, 330, head[1] ?? '', 88, C.teal, { w: 800, font: DISPLAY, ls: -2 })}
+<rect x="40" y="380" width="1000" height="920" rx="44" fill="${C.ink}"/>
+<circle cx="980" cy="440" r="150" fill="${C.teal}" opacity=".35"/>
+${pill(90, 424, cat, C.saffron, C.ink, 22)}
+<text x="90" y="${560 + t.size * 0.1}" font-family="${DISPLAY}" font-size="${t.size}" font-weight="800" fill="${C.paper}">${tspans(t.lines, 90, t.size * 1.1)}</text>
+${text(90, 740, L.when.toUpperCase(), 20, C.mist, { w: 700, ls: 2 })}${text(90, 782, when(d, true) || '—', 32, C.paper, { w: 700 })}
+${text(90, 840, L.where.toUpperCase(), 20, C.mist, { w: 700, ls: 2 })}${text(90, 882, place, 32, C.paper, { w: 600 })}
+${d.by ? text(990, 882, d.by, 26, C.saffron, { w: 600, anchor: 'end' }) : ''}
+${stamp}
+<line x1="90" y1="940" x2="990" y2="940" stroke="${C.mist}" stroke-width="4" stroke-dasharray="14 12" opacity=".5"/>
+<circle cx="40" cy="940" r="34" fill="${C.sand}"/><circle cx="1040" cy="940" r="34" fill="${C.sand}"/>
+${tk ? qrBlock(tk.url, 90, 990, 270, d.mark, 22) : `<rect x="90" y="990" width="270" height="270" rx="27" fill="${C.paper}" opacity=".12"/>`}
+${photoOrInitials(u + 't', { ...d, photo: d.photo }, 400, 990, 110, 110, 55, name)}
+${text(540, 1036, L.attendee.toUpperCase(), 20, C.mist, { w: 700, ls: 2 })}${text(540, 1080, who, 40, C.paper, { w: 800, font: DISPLAY })}
+${text(400, 1150, d.program || L.student, 26, C.mist)}
+${text(400, 1206, L.ticketNo.toUpperCase(), 20, C.mist, { w: 700, ls: 2 })}${text(990, 1206, L.admit.toUpperCase(), 20, C.paper, { w: 800, anchor: 'end', ls: 2, op: 0.7 })}
+${text(400, 1250, tk ? fmtCode(tk.code) : '—', 34, C.saffron, { w: 800, font: "'Courier New', monospace", ls: 2 })}`);
+    }
+
+    /* "Places restantes" counter from the Brandak pack (#121), fed by the event's real capacity */
+    case 'spots': {
+      const left = d.spots ? Math.max(0, d.spots.left) : NaN;
+      const big = isNaN(left) ? '–' : String(left);
+      const t = fit(title, 900, [60, 52, 46, 40], 2, 0.6);
+      const side = (v: number) => (isNaN(left) || left === 0 || v < 0 ? '' : String(v));
+      const tile = big.length >= 3 ? 150 : 230;
+      return svg(id, `<rect width="1080" height="1350" fill="${C.paper}"/><rect x="0" y="0" width="1080" height="14" fill="${C.teal}"/>
+${img(d.logo, 90, 90, 220, 70)}${pill(990, 94, cat, C.ink, C.paper, 22, 'end')}
+${text(250, 560, side(left + 1), tile, C.mist, { w: 800, font: DISPLAY, anchor: 'middle' })}${text(830, 560, side(left - 1), tile, C.mist, { w: 800, font: DISPLAY, anchor: 'middle' })}
+<rect x="370" y="250" width="340" height="400" rx="36" fill="${left === 0 ? C.saffron : C.ink}"/><rect x="370" y="446" width="340" height="6" fill="${C.paper}" opacity=".18"/>
+${text(540, 450 + tile * 0.36, big, tile, left === 0 ? C.ink : C.paper, { w: 800, font: DISPLAY, anchor: 'middle' })}
+${text(540, 760, left === 0 ? L.full : left === 1 ? L.spotLeft : L.spotsLeft, 72, C.ink, { w: 700, font: DISPLAY, anchor: 'middle' })}
+${d.spots ? text(540, 816, `${d.spots.capacity - (isNaN(left) ? 0 : left)} / ${d.spots.capacity} ${L.taken}`, 30, C.muted, { anchor: 'middle' }) : ''}
+<rect x="90" y="880" width="900" height="6" rx="3" fill="${C.tealL}"/>
+<text x="90" y="${980 + t.size * 0.1}" font-family="${DISPLAY}" font-size="${t.size}" font-weight="800" fill="${C.ink}">${tspans(t.lines, 90, t.size * 1.1)}</text>
+${text(90, 1170, when(d, true), 32, C.ink, { w: 600 })}${text(90, 1216, place, 28, C.muted)}
+${left === 0 ? '' : `<rect x="90" y="1246" width="${Math.round(L.register.length * 15 + 60)}" height="58" rx="29" fill="${C.teal}"/>` + text(120, 1284, L.register, 24, C.paper, { w: 800, ls: 1 })}
+${qrBlock(d.link, 830, 1140, 160, d.mark, 14)}`);
+    }
+
+    /* Certificate of attendance: the Brandak "Certificat de réussite" (#92), unlocked once the organiser checks the ticket in */
+    case 'certificate': {
+      const tk = d.ticket;
+      const n = fit(name, 1100, [96, 84, 72, 60], 1, 0.6);
+      const ev = fit(title, 1100, [44, 40, 36, 32], 2, 0.58);
+      const on = tk?.checkedInAt ? fmtDate(tk.checkedInAt.slice(0, 10), d.lang, true) : fmtDate(d.date, d.lang, true);
+      return svg(id, `<rect width="1600" height="1131" fill="${C.paper}"/>
+<rect x="40" y="40" width="1520" height="1051" rx="28" fill="none" stroke="${C.teal}" stroke-width="6"/><rect x="62" y="62" width="1476" height="1007" rx="18" fill="none" stroke="${C.mist}" stroke-width="2"/>
+<path d="M62 300 L62 80 Q62 62 80 62 L300 62" fill="none" stroke="${C.saffron}" stroke-width="10"/><path d="M1538 831 L1538 1051 Q1538 1069 1520 1069 L1300 1069" fill="none" stroke="${C.saffron}" stroke-width="10"/>
+${img(d.logo, 690, 110, 220, 70)}
+${text(800, 268, L.certificate.toUpperCase(), 34, C.teal, { w: 800, anchor: 'middle', ls: 8 })}
+${text(800, 350, L.awardedTo, 32, C.muted, { anchor: 'middle' })}
+<text x="800" y="${470}" text-anchor="middle" font-family="${DISPLAY}" font-size="${n.size}" font-weight="800" fill="${C.ink}">${esc(n.lines[0] ?? name)}</text>
+<rect x="650" y="510" width="300" height="6" rx="3" fill="${C.saffron}"/>
+${text(800, 580, d.program || L.student, 30, C.muted, { anchor: 'middle' })}
+${text(800, 660, L.forAttending, 32, C.ink, { anchor: 'middle' })}
+<text x="800" y="${730}" text-anchor="middle" font-family="${DISPLAY}" font-size="${ev.size}" font-weight="800" fill="${C.teal}">${tspans(ev.lines, 800, ev.size * 1.15)}</text>
+${text(800, 730 + ev.size * 1.15 * (ev.lines.length - 1) + 60, [on, place].filter(Boolean).join(' · '), 28, C.ink, { w: 600, anchor: 'middle' })}
+<line x1="140" y1="960" x2="520" y2="960" stroke="${C.ink}" stroke-width="2"/>
+${text(140, 1000, d.by || 'FST Nouakchott', 28, C.ink, { w: 700 })}${text(140, 1036, L.organiser, 22, C.muted)}
+<circle cx="800" cy="955" r="86" fill="${C.teal}"/><circle cx="800" cy="955" r="72" fill="none" stroke="${C.paper}" stroke-width="3" stroke-dasharray="6 6"/>${img(d.mark, 760, 915, 80, 80)}
+${tk ? qrBlock(tk.url, 1310, 860, 150, d.mark, 12) + text(1290, 965, L.verify, 22, C.muted, { anchor: 'end' }) + text(1290, 1000, fmtCode(tk.code), 24, C.ink, { w: 700, anchor: 'end', font: "'Courier New', monospace" }) : ''}`);
     }
 
     /* Open Graph link preview (same layout as the server-generated one) */
@@ -250,6 +336,8 @@ ${text(90, 1290, place, 26, C.muted)}${img(d.mark, 930, 1240, 60, 60)}`);
       return svg(id, `<rect width="1080" height="1350" fill="${C.ink}"/>
 ${img(d.logoOnDark, 70, 64, 200, 63)}${text(1010, 104, L.student.toUpperCase(), 22, C.saffron, { w: 700, anchor: 'end', ls: 2 })}
 ${photoOrInitials(u + 'p', d, 70, 170, 940, 680, 28, name)}
+${d.stats ? `<rect x="70" y="740" width="940" height="110" fill="${C.ink}" opacity=".55"/>` + ([[d.stats.events, L.statEvents], [d.stats.clubs, L.statClubs], [d.stats.classmates, L.statClassmates]] as [number, string][])
+        .map(([v, l], i) => text(110 + i * 230, 800, String(v), 52, C.paper, { w: 800, font: DISPLAY }) + text(110 + i * 230, 834, l, 22, C.mist, { w: 600 })).join('') : ''}
 <text x="70" y="${960 + n.size * 0.1}" font-family="${DISPLAY}" font-size="${n.size}" font-weight="800" fill="${C.paper}" letter-spacing="-2">${tspans(n.lines, 70, n.size * 1.02)}</text>
 ${text(70, 960 + n.size * 1.02 * n.lines.length + 30, d.program || '', 36, C.saffron, { w: 700 })}
 <text x="70" y="${960 + n.size * 1.02 * n.lines.length + 90}" font-family="${BODY}" font-size="30" fill="${C.mist}">${tspans(bio, 70, 42)}</text>

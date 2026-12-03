@@ -10,6 +10,7 @@ import { clubRoutes } from './pages/Clubs';
 import { peopleRoutes } from './pages/People';
 import { authRoutes } from './pages/Auth';
 import { messageRoutes } from './pages/Messages';
+import { ticketRoutes } from './pages/Tickets';
 import { startSync } from './lib/store';
 import { SearchPage } from './pages/Search';
 import { StudioPage } from './pages/Studio';
@@ -22,7 +23,7 @@ function route(path: string) {
   if (p === '/search') return <SearchPage />;
   if (p === '/studio') return <StudioPage />;
   if (p === '/help') return <HelpPage />;
-  return authRoutes(p) ?? eventRoutes(path) ?? clubRoutes(path) ?? messageRoutes(path) ?? peopleRoutes(path) ?? <NotFound />;
+  return authRoutes(p) ?? eventRoutes(path) ?? clubRoutes(path) ?? messageRoutes(path) ?? ticketRoutes(path) ?? peopleRoutes(path) ?? <NotFound />;
 }
 
 /** Brandak launch screen, shown briefly when Wasla is opened from the home screen. */

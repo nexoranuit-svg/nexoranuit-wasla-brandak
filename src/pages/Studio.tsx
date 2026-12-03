@@ -10,20 +10,23 @@ import { CategoryPicker, PhotoPicker } from '../components/pickers';
 import { Card, cx, Field, Input, PageHeader, Select, Textarea } from '../components/ui';
 
 const GROUPS: { key: 'event' | 'club' | 'you'; ids: TemplateId[] }[] = [
-  { key: 'event', ids: ['poster', 'post', 'story', 'countdown', 'ticket', 'og'] },
+  { key: 'event', ids: ['poster', 'post', 'story', 'countdown', 'spots', 'going', 'og'] },
   { key: 'club', ids: ['invite', 'member', 'programme'] },
   { key: 'you', ids: ['profile', 'qr'] },
 ];
 const ALL = GROUPS.flatMap((g) => g.ids);
 const isTpl = (v: string | null): v is TemplateId => !!v && (ALL as string[]).includes(v);
 
-type F = 'title' | 'subtitle' | 'date' | 'time' | 'place' | 'by' | 'name' | 'program' | 'link' | 'items' | 'photo' | 'art';
+type F = 'title' | 'subtitle' | 'date' | 'time' | 'place' | 'by' | 'name' | 'program' | 'link' | 'items' | 'photo' | 'art' | 'spots';
 const FIELDS: Record<TemplateId, F[]> = {
   poster: ['title', 'date', 'time', 'place', 'by', 'art', 'link'],
   post: ['title', 'date', 'time', 'place', 'by', 'art'],
   story: ['title', 'date', 'time', 'place', 'by', 'art', 'link'],
   countdown: ['title', 'date', 'time', 'place'],
-  ticket: ['title', 'date', 'time', 'place', 'name', 'photo'],
+  spots: ['title', 'date', 'time', 'place', 'spots', 'link'],
+  going: ['title', 'date', 'time', 'place', 'name', 'photo'],
+  // Tickets and certificates only come from a real registration (see the event page): they are not editable here.
+  ticket: [], certificate: [],
   og: ['title', 'date', 'time', 'place', 'art'],
   invite: ['title', 'subtitle', 'art', 'link'],
   member: ['title', 'name', 'program', 'photo', 'art'],
@@ -33,7 +36,7 @@ const FIELDS: Record<TemplateId, F[]> = {
 };
 /** Which kind of item fills each card best. */
 const PREFERS: Record<TemplateId, 'event' | 'club' | 'me'> = {
-  poster: 'event', post: 'event', story: 'event', countdown: 'event', ticket: 'event', og: 'event', invite: 'club', member: 'club', programme: 'club', profile: 'me', qr: 'me',
+  poster: 'event', post: 'event', story: 'event', countdown: 'event', spots: 'event', going: 'event', ticket: 'event', certificate: 'event', og: 'event', invite: 'club', member: 'club', programme: 'club', profile: 'me', qr: 'me',
 };
 
 function sourceData(src: string, lang: 'en' | 'fr'): CardData {
@@ -41,7 +44,7 @@ function sourceData(src: string, lang: 'en' | 'fr'): CardData {
   const [kind, id] = src.split(':');
   if (kind === 'event') { const e = s.events.find((x) => x.id === id); if (e) return fromEvent(e, lang, s.profile); }
   if (kind === 'club') { const c = s.clubs.find((x) => x.id === id); if (c) return fromClub(c, lang, s.profile, s.events); }
-  if (kind === 'me' && s.profile) return fromProfile(s.profile, lang);
+  if (kind === 'me' && s.profile) return fromProfile(s.profile, lang, { events: s.going.length, clubs: s.joined.length, classmates: s.classmates.length });
   const b = blank(lang);
   return s.profile ? { ...b, name: s.profile.name, program: s.profile.program, photo: s.profile.photo } : b;
 }
@@ -107,6 +110,7 @@ export function StudioPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-4 rounded-2xl bg-sand px-4 py-3 text-sm text-ink/80">{t.studio.ticketNote}</p>
           </Card>
 
           {/* live preview: second on phones, a sticky column on large screens */}
@@ -118,7 +122,11 @@ export function StudioPage() {
 
           {/* 2. content */}
           <Card className="space-y-5 p-5 sm:p-6 lg:col-start-1">
-            <h2 className="font-display text-lg font-bold">2. {t.studio.fields}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-lg font-bold">2. {t.studio.fields}</h2>
+              {src && <button type="button" onClick={() => { setD(sourceData(src, lang)); setCustomArt(false); }} className="text-sm font-semibold text-teal-d hover:underline">{t.studio.reset}</button>}
+            </div>
+            <p className="-mt-2 text-sm text-muted">{t.studio.sourceHint}</p>
             <Field label={t.studio.source}>
               <Select value={src} onChange={(e) => setSrc(e.target.value)}>
                 <option value="">{t.studio.sourceNone}</option>
@@ -133,6 +141,12 @@ export function StudioPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {fields.includes('date') && <Field label={t.studio.fDate}><Input type="date" value={d.date} onChange={(e) => up({ date: e.target.value })} /></Field>}
                 {fields.includes('time') && <Field label={t.studio.fTime}><Input type="time" value={d.time} onChange={(e) => up({ time: e.target.value })} /></Field>}
+              </div>
+            )}
+            {fields.includes('spots') && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={t.studio.fLeft}><Input type="number" min={0} max={100000} value={d.spots?.left ?? ''} onChange={(e) => up({ spots: { capacity: d.spots?.capacity ?? 0, left: Math.max(0, Number(e.target.value) || 0) } })} /></Field>
+                <Field label={t.eventForm.capacity}><Input type="number" min={1} max={100000} value={d.spots?.capacity ?? ''} onChange={(e) => up({ spots: { left: d.spots?.left ?? 0, capacity: Math.max(1, Number(e.target.value) || 1) } })} /></Field>
               </div>
             )}
             {fields.includes('place') && <Field label={t.studio.fPlace}><Input maxLength={80} value={d.place} onChange={(e) => up({ place: e.target.value })} /></Field>}

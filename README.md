@@ -9,7 +9,7 @@ ready-made cards. Live at <https://wasla-brandak.vercel.app/>, in English and Fr
 | | |
 |---|---|
 | **Account** | Sign up with email and password (email confirmation), sign in, reset a forgotten password. |
-| **Events** | Browse and search the campus event directory, create an event (with an optional number of places), register in one tap, cancel, add it to a calendar (`.ics`), share its link. Organisers see who registered. |
+| **Events** | Browse and search the campus event directory, create an event (with an optional number of places), register in one tap and get an entry ticket with a personal QR code, cancel, add it to a calendar (`.ics`), share its link. Organisers see who registered and check tickets in at the door; checked-in students get a certificate of attendance. |
 | **Clubs** | Start a club, join or leave one, see its members and events. Members are notified when the club posts an event. |
 | **Students** | Profile with photo, student directory search, add classmates (also by QR code), and real-time messaging inside Wasla. |
 | **Notifications** | Registrations, new club members, club events and new classmates, live with unread badges. |
@@ -24,6 +24,7 @@ ready-made cards. Live at <https://wasla-brandak.vercel.app/>, in English and Fr
   Triggers keep counters (`going_count`, `members_count`) and write notifications; places and past events are
   enforced by the database (`event_full`, `event_past`). Counters are not writable by clients.
 - **Realtime**: `messages` and `notifications` are streamed to the app (chat, badges).
+- **Privacy**: signed-in students can read only the public columns of a profile (name, programme, bio, contact, photo); `student_number` and `faculty` are not readable by other students.
 - **Storage**: public `avatars` bucket; each student can only write in their own folder (2 MB, JPEG/PNG/WebP).
 - Shared links (`/e/<id>`, `/c/<id>`, `/u/<id>`) open the live item; `api/share.ts` and `api/og.ts` read it from
   Supabase to build the link preview. Older links that carry the item in the URL still open read-only.
@@ -36,27 +37,48 @@ and redirect URL `https://wasla-brandak.vercel.app/**`, so confirmation and pass
 ## Design notes: how the Brandak designs are used
 
 The Wasla logo was imported once into Brandak, and the designs of the pack came out in Wasla colours
-(teal `#0E7C7B`, saffron `#F2A541`, ink `#10233A`, sand `#F6EFE3`). They are used inside the product, where they do a job:
+(teal `#0E7C7B`, saffron `#F2A541`, ink `#10233A`, sand `#F6EFE3`). We chose the designs that do a job in a
+student's real journey, rather than using as many as possible. Each one lives inside the product:
 
-| Brandak design | Where it lives in Wasla |
+| Brandak design (pack no.) | Where it lives in Wasla |
 |---|---|
-| Onboarding illustrations (×4) | Welcome flow; home page hero and feature tiles |
-| Illustrations (ideas, planning, places, trophy, share, notify) | One per event/club type: list cards, event pages, every generated card, link previews |
-| Recolourable icons | Mobile tab bar, header, quick actions, info rows |
-| Empty states (search, messages), 404, offline | No search results, Messages, broken links, offline banner |
-| Help centre, FAQ, tip | Help page |
-| "Sent" illustration | Attendance confirmation |
-| "Premier pas" badge | Unlocked on the first saved event (profile + confirmation) |
-| Trophy | Club joined confirmation, competition events |
-| App icon, splash, favicon | Home-screen icon, launch screen, browser tab |
-| Open Graph image | Site link preview |
+| Onboarding illustrations (1–7) | Welcome flow; home page hero and feature tiles; sign-in and sign-up pages |
+| Illustrations (38–47) | One per event/club type: list cards, event pages, every generated card, link previews |
+| Recolourable icons (54) | Mobile tab bar, header, quick actions, info rows |
+| Empty states and errors (27, 28, 30, 31) | No search results, no messages, broken links / invalid tickets, offline |
+| Help, FAQ, tip (20–24) | Help centre |
+| "Sent" (33) | Registration confirmation |
+| "Premier pas" badge (57) | Unlocked on a student's first registration |
+| Trophy (40) | Club joined; locked certificate placeholder |
+| App icon, splash, favicon (35–37) | Home-screen icon, launch screen, browser tab |
+| Open Graph image (59–63) | Site link preview |
 
-**Repurposed designs**, rebuilt as live templates (`src/cards/templates.ts`) that fill in with real data:
+**Designs rebuilt as live templates** (`src/cards/templates.ts`). They are drawn in SVG and filled with the real
+Supabase data at render time, so they change as soon as the event, club or profile changes, and export to PNG/SVG:
 
-- the "J'y serai" (*I'm attending*) post becomes the **student card** and the **"I'll be there" card** after signing up for an event;
-- the countdown post becomes a **countdown card** computed from the event date;
-- the "Programme" design becomes the **club programme**, listing the club's upcoming events;
-- the printable QR card becomes the **"Scan to add me" card**, with a real QR code to the student's profile.
+| Brandak design (pack no.) | Wasla card | Data |
+|---|---|---|
+| "Place prise. Par moi." ticket (148) + QR stub of the boarding pass (90) | **Entry ticket**, given on registration | Attendee name, programme, photo; event title, date, place, organiser; unique ticket number; QR code to `/t/<code>`; "checked in" stamp |
+| "Certificat de réussite" (92), *repurposed* | **Certificate of attendance** | Unlocked only after the organiser has checked the ticket in; QR code to verify it |
+| "7 places restantes" (121) | **Places left** card | Live `capacity − registrations`; switches to "Full" |
+| Profile card with figures (64) | **Student card** | Live counts of events, clubs and classmates |
+| "J'y serai" (152), *repurposed* | "I'll be there" share card | Event + student |
+| Countdown (177) | Countdown card | Days left, computed from the date |
+| Programme (160–164), *repurposed* | Club programme | The club's upcoming events |
+| Printable QR card (66), *repurposed* | "Scan to add me" card | QR code to the student's profile |
+| Posters / social posts / story | Event poster, post, story, club recruitment | Event or club, with a QR code |
+| OG images (59–63) | Link previews (`api/og.ts`) | Drawn on the server from the live item; the image URL carries a version of the content, so an edited event gets a new preview |
+
+**Tickets and verification.** Every registration gets an unguessable ticket code (64 bits, generated by the database).
+The QR code on the ticket opens `/t/<code>`, which calls `verify_ticket`:
+
+- the **organiser** of the event sees the attendee (name, programme, photo) and can check them in or undo it
+  (`set_ticket_check_in`, organiser only);
+- the **ticket holder** sees their own ticket;
+- **anyone else** only learns that the ticket is valid and for which (public) event, with no personal data.
+
+Cancelling a registration invalidates its ticket. Students cannot write ticket codes or check-in columns.
+Tickets and certificates are not editable in the Studio, so they can't be forged with a fake QR code.
 
 The app uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only.
 
