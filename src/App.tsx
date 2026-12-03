@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SCREENS, STR, K, type Lang } from './data';
 import { Phone } from './Phone';
+import { DesignStudio } from './DesignStudio';
 
 const B = import.meta.env.BASE_URL;
 
@@ -113,6 +114,8 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      <DesignStudio lang={lang} />
 
       <section className="det">
         <div className="wrap">
