@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { kit } from './lib/assets';
 import { useT } from './lib/i18n';
-import { usePath } from './lib/router';
+import { navigate, usePath } from './lib/router';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { Welcome } from './pages/Welcome';
@@ -11,7 +11,7 @@ import { peopleRoutes } from './pages/People';
 import { authRoutes } from './pages/Auth';
 import { messageRoutes } from './pages/Messages';
 import { ticketRoutes } from './pages/Tickets';
-import { startSync } from './lib/store';
+import { startSync, useStore } from './lib/store';
 import { SearchPage } from './pages/Search';
 import { StudioPage } from './pages/Studio';
 import { HelpPage, NotFound } from './pages/Help';
@@ -46,7 +46,14 @@ function Splash() {
 export default function App() {
   const path = usePath();
   const { lang } = useT();
+  const auth = useStore((s) => s.auth);
+  const onboarded = useStore((s) => s.onboarded);
   useEffect(() => { startSync(); }, []);
+  // first visit, signed out, arriving on the home page: show the onboarding once.
+  // Shared links (/e/, /t/, /demo, …) always open directly.
+  useEffect(() => {
+    if (auth === 'out' && !onboarded && path.split('?')[0].replace(/\/+$/, '') === '') navigate('/welcome', { replace: true });
+  }, [auth, onboarded, path]);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = 'ltr'; }, [lang]);
   return <><Splash /><Layout>{route(path)}</Layout></>;
 }

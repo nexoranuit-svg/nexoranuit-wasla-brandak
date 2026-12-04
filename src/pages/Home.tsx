@@ -36,12 +36,22 @@ export function Home() {
           {me && <p className="mb-2 font-display text-lg font-semibold text-teal-d">{fill(t.home.hello, { name: me.name.split(' ')[0] })} 👋</p>}
           <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{t.home.title}</h1>
           <p className="mt-4 max-w-xl text-lg text-ink/80 sm:text-xl">{t.home.lead}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink size="lg" to="/events">{t.home.ctaEvents}</ButtonLink>
-            <ButtonLink size="lg" variant="accent" to="/clubs">{t.home.ctaClubs}</ButtonLink>
-            {auth === 'out' && <ButtonLink size="lg" variant="secondary" to="/signup">{t.home.ctaProfile}</ButtonLink>}
+          <div className="mt-7 flex flex-col gap-4">
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink size="lg" to="/events">{t.home.ctaEvents}</ButtonLink>
+              <ButtonLink size="lg" variant="accent" to="/clubs">{t.home.ctaClubs}</ButtonLink>
+              {auth === 'out' && <ButtonLink size="lg" variant="secondary" to="/signup">{t.home.ctaProfile}</ButtonLink>}
+            </div>
+            {auth === 'out' && (
+              // above the buttons on phones, so it is visible without scrolling
+              <Link to="/demo" className="order-first flex max-w-xl items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-paper shadow-sm transition hover:bg-ink/90 sm:order-none">
+                <Icon n={ICON.rocket} className="size-10" />
+                <span className="min-w-0 flex-1"><b className="block font-display">{t.demo.cta}</b><span className="block text-sm text-paper/75">{t.demo.ctaLead}</span></span>
+                <span aria-hidden className="text-xl">→</span>
+              </Link>
+            )}
           </div>
-          <p className="mt-4 text-sm"><Link to="/demo" className="font-semibold text-teal-d hover:underline">{t.demo.cta} →</Link></p>
+          {auth === 'out' ? null : <p className="mt-4 text-sm"><Link to="/demo" className="font-semibold text-teal-d hover:underline">{t.demo.cta} →</Link></p>}
         </div>
         <div className={cx('relative mx-auto w-full max-w-[280px] sm:max-w-md', active && 'hidden md:block')}>
           <div className="absolute inset-6 rounded-full bg-teal-l" aria-hidden />

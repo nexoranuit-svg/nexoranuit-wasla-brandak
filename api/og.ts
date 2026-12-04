@@ -1,6 +1,6 @@
 // Link-preview image (1200×630) for shared events, clubs and profiles, in the Wasla × Brandak style.
 import { ImageResponse } from '@vercel/og';
-import { loadPreview } from './_payload.js';
+import { homePreview, loadPreview } from './_payload.js';
 
 type Node = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({ type, props: { style, children, ...extra } });
@@ -16,8 +16,10 @@ export async function GET(request: Request) {
   const origin = `${url.protocol}//${url.host}`;
   // `l` pins the language the share page was rendered in; crawlers fetch images with their own headers.
   const l = url.searchParams.get('l');
-  const v = await loadPreview(url.searchParams.get('k'), url.searchParams.get('p'), l === 'en' || l === 'fr' ? l : request.headers.get('accept-language'));
-  if (!v) return Response.redirect(`${origin}/kit/og-home.png`, 302);
+  const k = url.searchParams.get('k');
+  const lang = l === 'en' || l === 'fr' ? l : (request.headers.get('accept-language') ?? '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  // the site's own preview, also used when a shared item no longer exists
+  const v = (k === 'home' ? null : await loadPreview(k, url.searchParams.get('p'), l === 'en' || l === 'fr' ? l : request.headers.get('accept-language'))) ?? homePreview(lang);
   const [sora, inter5, inter7] = await Promise.all([font(origin, 'sora-800.woff'), font(origin, 'inter-500.woff'), font(origin, 'inter-700.woff')]);
   // same limits as the in-app link preview card: title in at most three lines, one line underneath
   const clip = (t: string, n: number) => (t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');

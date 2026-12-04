@@ -46,7 +46,7 @@ student's real journey, rather than using as many as possible. Each one lives in
 
 | Brandak design (pack no.) | Where it lives in Wasla |
 |---|---|
-| Onboarding illustrations (1, 2, 4, 5) | Welcome flow; home page hero and feature tiles; sign-in and sign-up pages |
+| Onboarding illustrations (1, 2, 4, 5) | Onboarding slides, shown once to first-time signed-out visitors on the home page; home page hero and feature tiles; sign-in and sign-up pages; empty states |
 | Illustrations (40, 45, 46, 47) | One per event/club type: list cards, event pages, every generated card, link previews |
 | Recolourable icons (54) | Mobile tab bar, header, quick actions, info rows |
 | Empty states and errors (27, 28, 30, 31) | No search results, no messages, broken links / invalid tickets, offline |
@@ -55,7 +55,7 @@ student's real journey, rather than using as many as possible. Each one lives in
 | "Premier pas" badge (57) | Unlocked on a student's first registration |
 | Trophy (40) | Club joined; locked certificate placeholder |
 | App icon, splash, favicon (35–37) | Home-screen icon, launch screen, browser tab |
-| Open Graph image (59) | Site link preview |
+| Open Graph layout (59–63) | Site link preview, drawn by `api/og.ts` with the English logo and illustration 46 (the exported #59 file is not used: it carries the Arabic wordmark) |
 
 **Designs rebuilt as live templates** (`src/cards/templates.ts`). They are drawn in SVG and filled with the real
 Supabase data at render time, so they change as soon as the event, club or profile changes, and export to PNG/SVG:
@@ -84,7 +84,7 @@ The QR code on the ticket opens `/t/<code>`, which calls `verify_ticket`:
 Cancelling a registration invalidates its ticket. Students cannot write ticket codes or check-in columns.
 Tickets and certificates are not editable in the Studio, so they can't be forged with a fake QR code.
 
-The app uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only.
+Everything the app shows or generates uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only. A few exported pack images carry the Arabic wordmark (#59, #66, #98, #152, #161, #177); they are kept in `public/kit/` but not displayed. The full mapping is in [`docs/BRANDAK-MAPPING.md`](docs/BRANDAK-MAPPING.md).
 
 ## Pingu Adventure (Nuit de l'Info 2026)
 

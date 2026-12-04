@@ -166,7 +166,7 @@ const en = {
     done: 'Student checked in', undone: 'Check-in cancelled',
   },
   demo: {
-    nav: 'Guided tour', cta: 'Take the guided tour', banner: 'Demonstration · sample data only. Nothing here is saved or sent.',
+    nav: 'Guided tour', cta: 'Take the guided tour', ctaLead: 'See tickets, check-in and certificates with sample data. No account needed.', banner: 'Demonstration · sample data only. Nothing here is saved or sent.',
     sample: 'Sample', title: 'Guided tour', lead: 'Follow one event from announcement to attendance certificate, with the same cards and pages students use. Everything below is made-up sample data.',
     step: 'Step {n} of {total}', prev: 'Back', next: 'Next step', restart: 'Start again', done: 'Tour finished',
     steps: [
@@ -448,7 +448,7 @@ const fr: Dict = {
     done: 'Présence validée', undone: 'Validation annulée',
   },
   demo: {
-    nav: 'Visite guidée', cta: 'Faire la visite guidée', banner: 'Démonstration · données d\'exemple uniquement. Rien n\'est enregistré ni envoyé.',
+    nav: 'Visite guidée', cta: 'Faire la visite guidée', ctaLead: 'Billets, contrôle et attestations, avec des données d\'exemple. Sans compte.', banner: 'Démonstration · données d\'exemple uniquement. Rien n\'est enregistré ni envoyé.',
     sample: 'Exemple', title: 'Visite guidée', lead: 'Suivez un événement de l\'annonce jusqu\'à l\'attestation de présence, avec les mêmes cartes et pages que les étudiants. Tout ce qui suit est un exemple fictif.',
     step: 'Étape {n} sur {total}', prev: 'Retour', next: 'Étape suivante', restart: 'Recommencer', done: 'Visite terminée',
     steps: [
