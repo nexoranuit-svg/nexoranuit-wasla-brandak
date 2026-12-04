@@ -1,0 +1,145 @@
+/* ==========================================================
+   Niveaux 1 à 10 : thèmes d'environnement supplémentaires et
+   nouveaux éléments du monde (<div class="block">, <blockquote>,
+   <time> chronomètre, cage…).
+   ========================================================== */
+
+/* ---------- thèmes ---------- */
+.game[data-theme="dawn"] .sky { background: linear-gradient(#ffb7a1, #ffd9b8 45%, #fff4e0); }
+.game[data-theme="dawn"] { --hill: #fff0e3; }
+.game[data-theme="dawn"] .aurora { opacity: .8; background: radial-gradient(30% 45% at 75% 85%, rgba(255,236,170,.9), transparent 70%); }
+
+.game[data-theme="sky"] .sky { background: linear-gradient(#3fa8ff, #8fd3ff 55%, #e4f6ff); }
+.game[data-theme="sky"] { --hill: #ffffff; }
+.game[data-theme="sky"] .aurora {
+  opacity: .9;
+  background:
+    radial-gradient(120px 40px at 15% 40%, #fff 60%, transparent 62%),
+    radial-gradient(160px 50px at 55% 25%, #fff 60%, transparent 62%),
+    radial-gradient(110px 36px at 85% 55%, #fff 60%, transparent 62%);
+  animation: clouds 30s linear infinite alternate;
+}
+@keyframes clouds { to { transform: translateX(-12%); } }
+
+.game[data-theme="code"] .sky { background: linear-gradient(#1e1e2e, #283655 60%, #36507a); }
+.game[data-theme="code"] { --hill: #3a4c74; }
+.game[data-theme="code"] .aurora {
+  opacity: .35;
+  background: repeating-linear-gradient(0deg, rgba(120,200,255,.12) 0 1px, transparent 1px 22px);
+}
+.game[data-theme="code"] .ground { background: linear-gradient(#f2f6ff, #c7d6f2); border-color: #8ea6d6; }
+.game[data-theme="code"] .site-header, .game[data-theme="code"] .sign { background: rgba(255,255,255,.92); }
+
+.game[data-theme="puzzle"] .sky { background: linear-gradient(#3b2a6b, #6c4fb3 55%, #c5b3ff); }
+.game[data-theme="puzzle"] { --hill: #8c74d6; }
+.game[data-theme="puzzle"] .aurora {
+  opacity: .6;
+  background:
+    radial-gradient(4px 4px at 20% 30%, #ffe680 60%, transparent 62%),
+    radial-gradient(5px 5px at 60% 20%, #ffe680 60%, transparent 62%),
+    radial-gradient(3px 3px at 80% 45%, #fff 60%, transparent 62%),
+    radial-gradient(40% 30% at 50% 30%, rgba(255,230,128,.18), transparent 70%);
+}
+
+.game[data-theme="sunset"] .sky { background: linear-gradient(#2d1b4e, #b3446c 45%, #ff9a5a 80%, #ffd38a); }
+.game[data-theme="sunset"] { --hill: #6b2e5a; }
+.game[data-theme="sunset"] .aurora { opacity: .9; background: radial-gradient(22% 40% at 70% 95%, rgba(255,220,120,.95), transparent 70%); }
+.game[data-theme="sunset"] .site-header, .game[data-theme="sunset"] .sign { background: rgba(255,255,255,.88); }
+
+.game[data-theme="terminal"] .sky { background: linear-gradient(#020a04, #062312 60%, #0b3b1f); }
+.game[data-theme="terminal"] { --hill: #0f4a27; }
+.game[data-theme="terminal"] .aurora {
+  opacity: .5;
+  background: repeating-linear-gradient(0deg, rgba(46,255,120,.10) 0 2px, transparent 2px 5px);
+  animation: scan 3s steps(10) infinite;
+}
+.game[data-theme="terminal"] .snowfall::before { filter: hue-rotate(90deg) saturate(2) brightness(.8); }
+.game[data-theme="terminal"] .ground { background: linear-gradient(#103d22, #082414); border-color: #2eff78; color: rgba(46,255,120,.55); }
+.game[data-theme="terminal"] .ground::before { filter: hue-rotate(90deg) brightness(.6); }
+.game[data-theme="terminal"] .site-header { background: rgba(0,20,8,.85); color: #2eff78; font-family: var(--mono); }
+.game[data-theme="terminal"] .sign { background: rgba(0,20,8,.88); color: #b8ffd0; border-inline-start-color: #2eff78; }
+.game[data-theme="terminal"] .sign b { color: #2eff78; }
+.game[data-theme="terminal"] .p-plat { background: #0d2b18; color: #2eff78; border-bottom-color: #2eff78; font-family: var(--mono); font-style: normal; }
+
+/* ---------- <div class="block"> : caisses et marches ---------- */
+.block {
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 6px;
+  background: linear-gradient(#ffffff, #d6ecfb);
+  border: 2px solid #8fc3e6;
+  border-radius: 6px;
+  box-shadow: inset 0 -6px 0 rgba(29,114,232,.12), 0 6px 14px rgba(0,0,0,.12);
+  color: rgba(29,42,68,.35);
+  font: 700 11px var(--mono);
+}
+.block.wall { background: repeating-linear-gradient(0deg, #e7f3fc 0 28px, #cfe3f5 28px 30px); }
+.game[data-theme="terminal"] .block { background: #0d2b18; border-color: #2eff78; color: #2eff78; }
+.game[data-theme="sunset"] .block { background: linear-gradient(#fff3e6, #ffd0b0); border-color: #e48b6b; }
+
+/* ---------- <blockquote> : plateforme fine ---------- */
+.quote-plat {
+  display: flex; align-items: center; justify-content: center;
+  background: #fffbe8;
+  border-inline-start: 6px solid var(--accent-2);
+  border-radius: 6px;
+  color: #6b5a2a;
+  font: italic 600 14px Georgia, serif;
+  box-shadow: 0 6px 0 #e6d9a8, 0 10px 18px rgba(0,0,0,.12);
+}
+.catwalk { letter-spacing: .4em; color: #1d72e8; font-style: normal; font-weight: 900; }
+
+/* ---------- cage du niveau 6 ---------- */
+.cage {
+  background: repeating-linear-gradient(90deg, #ffe680 0 6px, #e0b400 6px 9px);
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+}
+
+/* ---------- <time> : chronomètre bonus ---------- */
+[data-role="clock"] {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 28px;
+  border-radius: 14px;
+  background: linear-gradient(#2eff78, #13b34f);
+  color: #032b12;
+  font: 900 13px var(--mono);
+  box-shadow: 0 0 14px rgba(46,255,120,.8);
+  pointer-events: none;
+  animation: bob 1.4s ease-in-out infinite;
+}
+.secret-box > time { position: relative; }
+
+/* ---------- HUD : compte à rebours ---------- */
+.hud-chip.countdown output { color: #2eff78; }
+.hud-chip.countdown.warn { background: rgba(160,20,40,.85); animation: warnPulse .5s ease-in-out infinite alternate; }
+.hud-chip.countdown.warn output { color: #fff; }
+@keyframes warnPulse { to { transform: scale(1.08); } }
+
+/* ---------- <fieldset data-role="shield"> : protection ---------- */
+[data-role="shield"] {
+  box-sizing: border-box;
+  width: 30px; height: 34px; min-inline-size: 0;
+  padding: 0;
+  border: 3px solid #4f7dff;
+  border-radius: 45% 45% 50% 50% / 30% 30% 70% 70%;
+  background: linear-gradient(160deg, #e4ecff, #9db8ff);
+  box-shadow: 0 0 14px rgba(79,125,255,.7);
+  pointer-events: none;
+  animation: bob 1.4s ease-in-out infinite;
+}
+[data-role="shield"]::before {
+  content: ""; position: absolute; left: 50%; top: 6px; width: 8px; height: 13px;
+  border: solid #3a5fd9; border-width: 0 3px 3px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+[data-role="shield"].collected { animation: collect .45s ease-out forwards; }
+.pingu.shielded::after {
+  content: ""; position: absolute; inset: -12px -12px -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(120,160,255,.9);
+  background: radial-gradient(circle, transparent 55%, rgba(120,160,255,.28));
+  box-shadow: 0 0 16px rgba(120,160,255,.6);
+  animation: shieldPulse 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shieldPulse { 50% { transform: scale(1.06); opacity: .75; } }

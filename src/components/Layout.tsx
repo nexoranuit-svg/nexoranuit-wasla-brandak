@@ -4,6 +4,7 @@ import { ICON, kit, LOGO, LOGO_ON_DARK } from '../lib/assets';
 import { useT, type Lang } from '../lib/i18n';
 import { useStore } from '../lib/store';
 import { Avatar, cx, Icon, Toasts, useOnline } from './ui';
+import { PinguMark } from './PinguMark';
 
 function LangSwitch({ className }: { className?: string }) {
   const { lang, setLang, t } = useT();
@@ -41,6 +42,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/messages', label: t.nav.messages, icon: ICON.chat, match: ['/messages', '/people', '/u'], badge: unreadM },
     { to: '/studio', label: t.nav.studio, icon: ICON.bolt, match: ['/studio'] },
   ];
+  const onPingu = cur === '/pingu';
   const TABS = [NAV[0], NAV[1], NAV[2], NAV[3], { to: auth === 'in' ? '/profile' : '/signin', label: auth === 'in' ? t.nav.profile : t.nav.signIn, icon: ICON.user, match: ['/profile', '/signin', '/signup'] }];
   const active = (m: string[]) => m.includes(cur);
 
@@ -53,14 +55,20 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} aria-current={active(n.match) ? 'page' : undefined}
-                className={cx('relative rounded-full px-3.5 py-2 text-sm font-semibold transition', active(n.match) ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-sand-d/60 hover:text-ink')}>
+                className={cx('relative rounded-full px-2.5 py-2 text-sm font-semibold transition lg:px-3.5', active(n.match) ? 'bg-ink text-paper' : 'text-ink/75 hover:bg-sand-d/60 hover:text-ink')}>
                 {n.label}{n.badge ? <Badge n={n.badge} /> : null}
               </Link>
             ))}
+            <Link to="/pingu" aria-current={onPingu ? 'page' : undefined}
+              title={t.nav.pingu} aria-label={t.nav.pingu}
+              className={cx('flex items-center gap-1.5 rounded-full p-1.5 text-sm font-semibold transition lg:pl-2 lg:pr-3.5', onPingu ? 'bg-ink text-paper' : 'text-ink/75 ring-1 ring-inset ring-saffron/60 hover:bg-saffron-l hover:text-ink')}>
+              <PinguMark className="size-6" /><span className="hidden lg:inline">{t.nav.pingu}</span>
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
             <Link to="/search" aria-label={t.nav.search} className={cx('rounded-full p-1.5 transition hover:bg-sand-d/60', cur === '/search' && 'bg-sand-d/70')}><Icon n={ICON.search} className="size-7" /></Link>
             <Link to="/studio" aria-label={t.nav.studio} className={cx('rounded-full p-1.5 transition hover:bg-sand-d/60 md:hidden', cur === '/studio' && 'bg-sand-d/70')}><Icon n={ICON.bolt} className="size-7" /></Link>
+            <Link to="/pingu" aria-label={t.nav.pingu} title={t.nav.pingu} className={cx('rounded-full p-1 transition hover:bg-sand-d/60 md:hidden', onPingu && 'bg-sand-d/70')}><PinguMark className="size-8" /></Link>
             {auth === 'in' && <Link to="/notifications" aria-label={t.nav.notifications + (unreadN ? ` (${unreadN})` : '')} className={cx('relative rounded-full p-1.5 transition hover:bg-sand-d/60', cur === '/notifications' && 'bg-sand-d/70')}><Icon n={ICON.bell} className="size-7" />{unreadN ? <Badge n={unreadN} /> : null}</Link>}
             <Link to="/help" aria-label={t.nav.help} className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink/75 hover:bg-sand-d/60 hover:text-ink lg:inline-block">{t.nav.help}</Link>
             <LangSwitch className="ml-1" />
@@ -92,6 +100,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <img src={LOGO_ON_DARK} alt="Wasla" className="h-8 w-auto" />
           <p className="text-paper/80">{t.footer.tagline}</p>
           <nav className="ml-auto flex gap-5 text-paper/80">
+            <Link to="/pingu" className="hover:text-paper">{t.nav.pingu}</Link>
             <Link to="/demo" className="hover:text-paper">{t.demo.nav}</Link>
             <Link to="/help" className="hover:text-paper">{t.nav.help}</Link>
             <Link to="/search" className="hover:text-paper">{t.nav.search}</Link>
@@ -100,7 +109,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      <nav aria-label="Tabs" data-tabs className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {TABS.map((n) => {
             const on = active(n.match);

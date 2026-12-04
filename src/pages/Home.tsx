@@ -6,6 +6,7 @@ import { Link } from '../lib/router';
 import { useStore } from '../lib/store';
 import { ButtonLink, Card, cx, Icon, Loading } from '../components/ui';
 import { byDate, EventCard } from './Events';
+import { PinguMark } from '../components/PinguMark';
 import { ClubCard } from './Clubs';
 
 const FEATURE_ART: Record<string, [string, string]> = {
@@ -80,6 +81,19 @@ export function Home() {
         <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-2xl font-bold">{t.home.onCampus}</h2><Link to="/events" className="text-sm font-semibold text-teal-d hover:underline">{t.common.seeAll} →</Link></div>
         {!loaded ? <Loading label={t.common.loading} /> : campus.length ? <div className="grid gap-3 md:grid-cols-2">{campus.map((e) => <EventCard key={e.id} e={e} />)}</div>
           : <Card className="flex flex-wrap items-center gap-4 p-5"><img src={kit('art-planning')} alt="" className="size-16 mix-blend-multiply" /><p className="flex-1 text-muted">{t.home.nothingYet}</p><ButtonLink to="/events/new">+ {t.events.new}</ButtonLink></Card>}
+      </section>
+
+      {/* Pingu Adventure (Nuit de l'Info / KPS challenge), playable inside Wasla */}
+      <section>
+        <Link to="/pingu" className="group flex flex-col items-start gap-4 rounded-[2rem] bg-saffron-l p-5 ring-1 ring-saffron/40 transition hover:-translate-y-0.5 hover:shadow-xl sm:flex-row sm:items-center sm:gap-6 sm:p-7">
+          <span className="grid size-20 shrink-0 place-items-center rounded-3xl bg-paper shadow-sm ring-1 ring-line transition group-hover:rotate-[-4deg] sm:size-24"><PinguMark className="size-14 sm:size-16" /></span>
+          <span className="flex-1">
+            <span className="block text-xs font-semibold uppercase tracking-[.14em] text-teal">{t.pingu.eyebrow}</span>
+            <span className="mt-1 block font-display text-2xl font-bold">{t.pingu.homeTitle}</span>
+            <span className="mt-1 block text-ink/75">{t.pingu.homeText}</span>
+          </span>
+          <span className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-paper transition group-hover:bg-ink/90">{t.pingu.homeCta} →</span>
+        </Link>
       </section>
 
       {/* What you can do */}

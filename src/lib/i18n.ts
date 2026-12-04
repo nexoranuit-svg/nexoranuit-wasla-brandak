@@ -5,7 +5,7 @@ export type Lang = 'en' | 'fr';
 
 const en = {
   langName: 'English',
-  nav: { home: 'Home', events: 'Events', clubs: 'Clubs', messages: 'Messages', studio: 'Studio', profile: 'Profile', search: 'Search', help: 'Help', menu: 'Menu', people: 'Students', notifications: 'Notifications', signIn: 'Sign in' },
+  nav: { home: 'Home', events: 'Events', clubs: 'Clubs', messages: 'Messages', studio: 'Studio', profile: 'Profile', search: 'Search', help: 'Help', menu: 'Menu', people: 'Students', notifications: 'Notifications', signIn: 'Sign in', pingu: 'Pingu Adventure' },
   common: {
     save: 'Save', cancel: 'Cancel', edit: 'Edit', delete: 'Delete', back: 'Back', share: 'Share', copyLink: 'Copy link',
     linkCopied: 'Link copied', downloadPng: 'Download PNG', exportSvg: 'Export SVG', openStudio: 'Edit in Studio', seeAll: 'See all',
@@ -249,6 +249,37 @@ const en = {
   },
   notFound: { title: 'Page not found', text: 'This link doesn\'t lead anywhere in Wasla. It may be incomplete or out of date.', home: 'Back to home' },
   offline: { title: 'You\'re offline', text: 'Reconnect to see the latest events and messages.' },
+  pingu: {
+    eyebrow: 'Nuit de l\'Info 2026 · KPS challenge',
+    title: 'Pingu Adventure',
+    lead: 'Pingu, the KPS mascot, has taken over the page. Its <div>, <button>, <ul> and <form> elements become platforms, doors, ladders and traps. Cross all 10 pages without leaving Wasla.',
+    play: 'Play now', tapToPlay: 'Tap to play', fullscreen: 'Full screen', exitFullscreen: 'Leave full screen', backToSite: 'Back to Wasla',
+    loading: 'Loading the game…', error: 'The game couldn\'t load. Check your connection and try again.',
+    mobileHint: 'Best played in landscape, with the on-screen buttons.',
+    howTitle: 'The page is the level',
+    howLead: 'Every piece of the game world is a real HTML element of this page. Open your browser\'s inspector to see them.',
+    elements: [
+      ['<div>, <section>', 'Solid ice: floors and platforms'],
+      ['<p>, <h1>, <li>', 'Thin platforms you can jump through'],
+      ['<button>', 'Switches, springs and bridges'],
+      ['<ul>', 'Ladders, and rows of icicles'],
+      ['<form>, <input>', 'A password to collect, and teleport portals'],
+      ['<textarea>', 'Icy water where Pingu swims'],
+      ['<fieldset>', 'A shield that takes a hit for you'],
+      ['<code>', 'Bugs to fix by jumping on them'],
+    ] as [string, string][],
+    factsTitle: 'Good to know',
+    facts: [
+      '10 pages, 3 difficulty levels, 30 stars and 13 achievements.',
+      'In English, French and Arabic. The game follows Wasla\'s language, and Arabic is one tap away in the game\'s own menu.',
+      'Your progress and settings are saved on this device.',
+      'Keyboard: ← → to move, Space to jump, Esc to pause. On phones, use the on-screen buttons.',
+    ],
+    credit: '“The penguin takes over the page!” challenge set by KPS (Kernel Panic Systems, ESIEA Paris) for the Nuit de l\'Info 2026. Plain HTML, CSS and JavaScript, no canvas.',
+    homeTitle: 'New on Wasla: Pingu Adventure',
+    homeText: 'A platform game where the web page itself is the level. Play it right here.',
+    homeCta: 'Play Pingu Adventure',
+  },
   footer: { tagline: 'The campus app for students of FST Nouakchott.', credit: 'Illustrations and cards designed with Brandak.' },
 };
 
@@ -256,7 +287,7 @@ export type Dict = typeof en;
 
 const fr: Dict = {
   langName: 'Français',
-  nav: { home: 'Accueil', events: 'Événements', clubs: 'Clubs', messages: 'Messages', studio: 'Studio', profile: 'Profil', search: 'Recherche', help: 'Aide', menu: 'Menu', people: 'Étudiants', notifications: 'Notifications', signIn: 'Se connecter' },
+  nav: { home: 'Accueil', events: 'Événements', clubs: 'Clubs', messages: 'Messages', studio: 'Studio', profile: 'Profil', search: 'Recherche', help: 'Aide', menu: 'Menu', people: 'Étudiants', notifications: 'Notifications', signIn: 'Se connecter', pingu: 'Pingu Adventure' },
   common: {
     save: 'Enregistrer', cancel: 'Annuler', edit: 'Modifier', delete: 'Supprimer', back: 'Retour', share: 'Partager', copyLink: 'Copier le lien',
     linkCopied: 'Lien copié', downloadPng: 'Télécharger PNG', exportSvg: 'Exporter SVG', openStudio: 'Modifier dans le Studio', seeAll: 'Tout voir',
@@ -500,6 +531,37 @@ const fr: Dict = {
   },
   notFound: { title: 'Page introuvable', text: 'Ce lien ne mène nulle part dans Wasla. Il est peut-être incomplet ou périmé.', home: 'Retour à l\'accueil' },
   offline: { title: 'Tu es hors ligne', text: 'Reconnecte-toi pour voir les derniers événements et messages.' },
+  pingu: {
+    eyebrow: 'Nuit de l\'Info 2026 · Défi KPS',
+    title: 'Pingu Adventure',
+    lead: 'Pingu, la mascotte de KPS, a pris possession de la page. Ses <div>, <button>, <ul> et <form> deviennent plateformes, portes, échelles et pièges. Traversez les 10 pages sans quitter Wasla.',
+    play: 'Jouer maintenant', tapToPlay: 'Touchez pour jouer', fullscreen: 'Plein écran', exitFullscreen: 'Quitter le plein écran', backToSite: 'Retour à Wasla',
+    loading: 'Chargement du jeu…', error: 'Le jeu n\'a pas pu se charger. Vérifiez votre connexion puis réessayez.',
+    mobileHint: 'Plus confortable à l\'horizontale, avec les boutons à l\'écran.',
+    howTitle: 'La page est le niveau',
+    howLead: 'Chaque morceau du monde du jeu est un vrai élément HTML de cette page. Ouvrez l\'inspecteur de votre navigateur pour les voir.',
+    elements: [
+      ['<div>, <section>', 'Banquise solide : sols et plateformes'],
+      ['<p>, <h1>, <li>', 'Plateformes fines que l\'on traverse en sautant'],
+      ['<button>', 'Interrupteurs, ressorts et ponts'],
+      ['<ul>', 'Échelles, et rangées de stalactites'],
+      ['<form>, <input>', 'Un mot de passe à réunir, et des portails'],
+      ['<textarea>', 'Eau glacée où Pingu nage'],
+      ['<fieldset>', 'Un bouclier qui encaisse un coup'],
+      ['<code>', 'Des bugs à corriger en sautant dessus'],
+    ] as [string, string][],
+    factsTitle: 'Bon à savoir',
+    facts: [
+      '10 pages, 3 niveaux de difficulté, 30 étoiles et 13 succès.',
+      'En français, en anglais et en arabe. Le jeu suit la langue de Wasla, et l\'arabe est à portée de clic dans le menu du jeu.',
+      'Votre progression et vos réglages sont enregistrés sur cet appareil.',
+      'Clavier : ← → pour avancer, Espace pour sauter, Échap pour la pause. Sur téléphone, utilisez les boutons à l\'écran.',
+    ],
+    credit: 'Défi « Le pingouin prend la page ! » proposé par KPS (Kernel Panic Systems, ESIEA Paris) pour la Nuit de l\'Info 2026. HTML, CSS et JavaScript, sans canvas.',
+    homeTitle: 'Nouveau sur Wasla : Pingu Adventure',
+    homeText: 'Un jeu de plateforme où la page web elle-même est le niveau. Jouez-y ici même.',
+    homeCta: 'Jouer à Pingu Adventure',
+  },
   footer: { tagline: 'L\'appli de campus des étudiants de la FST de Nouakchott.', credit: 'Illustrations et cartes conçues avec Brandak.' },
 };
 

@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1530">
+  <meta name="description" content="Pingu: HTML Adventure — Nuit de l'Info 2026, défi « Le pingouin prend la page ! » (KPS). Un jeu où les éléments HTML de la page deviennent le monde.">
+  <title>Pingu: HTML Adventure</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pingu.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/levels.css">
+  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/i18n.css">
+  <link rel="stylesheet" href="css/redesign.css">
+</head>
+<body>
+
+<!-- =========================================================
+     VIEWPORT DU JEU : le monde est fait d'éléments HTML réels.
+     ========================================================= -->
+<div id="game" class="game" dir="ltr" aria-label="Zone de jeu" data-i18n-attr="aria-label:aria.game">
+  <div id="sky" class="sky" aria-hidden="true">
+    <div class="sky-layer aurora"></div>
+    <div class="sky-layer mountains far"></div>
+    <div class="sky-layer mountains near"></div>
+    <div class="snowfall"></div>
+  </div>
+  <div id="world" class="world">
+    <!-- Le niveau courant (cloné depuis un <template>) est inséré ici -->
+  </div>
+  <div id="flash" class="flash" aria-hidden="true"></div>
+</div>
+
+<!-- ====================== HUD ====================== -->
+<header id="hud" class="hud" hidden>
+  <div class="hud-group">
+    <div class="hud-chip" title="Score" data-i18n-attr="title:hud.score"><span class="hud-label" data-i18n="hud.score">Score</span><output id="hud-score">0</output></div>
+    <div class="hud-chip" title="Vies" data-i18n-attr="title:hud.lives"><span class="hud-label" data-i18n="hud.lives">Vies</span><span id="hud-lives" class="hearts"></span></div>
+    <div class="hud-chip" title="Poissons" data-i18n-attr="title:hud.fish"><span class="hud-label" data-i18n="hud.fish">Poissons</span><output id="hud-fish">0</output></div>
+  </div>
+  <div class="hud-group hud-center">
+    <div class="hud-url" dir="ltr"><span class="lock">&#x1F512;</span><span id="hud-url">pingu://index.html</span></div>
+    <progress id="hud-progress" max="100" value="0" title="Progression dans la page" dir="ltr" data-i18n-attr="title:hud.progress"></progress>
+  </div>
+  <div class="hud-group">
+    <div class="hud-chip" title="Niveau" data-i18n-attr="title:hud.level"><span class="hud-label" data-i18n="hud.level">Niveau</span><output id="hud-level">1/4</output></div>
+    <div class="hud-chip" title="Temps" data-i18n-attr="title:hud.time"><span class="hud-label" data-i18n="hud.time">Temps</span><output id="hud-time">0:00</output></div>
+    <button id="btn-inspect" class="hud-btn" type="button" title="Mode inspecteur (I)" aria-label="Mode inspecteur" data-i18n-attr="title:hud.inspect.title;aria-label:hud.inspect.aria">&lt;/&gt;</button>
+    <button id="btn-sound-hud" class="hud-btn" type="button" title="Son (M)" aria-label="Activer ou couper le son" data-i18n-attr="title:hud.sound.title;aria-label:hud.sound.aria">&#x266A;</button>
+    <button id="btn-pause" class="hud-btn" type="button" title="Pause (Échap)" aria-label="Pause" data-i18n-attr="title:hud.pause.title;aria-label:hud.pause.aria">&#x275A;&#x275A;</button>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ============== CONTRÔLES TACTILES ============== -->
+<div id="touch" class="touch" dir="ltr" hidden>
+  <div class="touch-pad">
+    <button type="button" class="tbtn" data-key="left" aria-label="Gauche" data-i18n-attr="aria-label:touch.left">&#x25C0;</button>
+    <button type="button" class="tbtn" data-key="right" aria-label="Droite" data-i18n-attr="aria-label:touch.right">&#x25B6;</button>
+  </div>
+  <div class="touch-pad">
+    <div class="touch-col">
+      <button type="button" class="tbtn small" data-key="up" aria-label="Monter" data-i18n-attr="aria-label:touch.up">&#x25B2;</button>
+      <button type="button" class="tbtn small" data-key="down" aria-label="Descendre" data-i18n-attr="aria-label:touch.down">&#x25BC;</button>
+    </div>
+    <button type="button" class="tbtn jump" data-key="jump" aria-label="Sauter" data-i18n-attr="aria-label:touch.jump" data-i18n="touch.jumpLabel">SAUT</button>
+  </div>
+</div>
+
+<!-- ====================== ÉCRANS ====================== -->
+<section id="screen-menu" class="screen menu pg2-menu active" aria-label="Menu principal" data-i18n-attr="aria-label:aria.menu">
+  <div class="pg2-bg" aria-hidden="true"><i class="hx hx1"></i><i class="hx hx2"></i><i class="hx hx3"></i><i class="sq sq1"></i><i class="sq sq2"></i><i class="dt dt1"></i><i class="dt dt2"></i><i class="dt dt3"></i></div>
+  <main class="pg2-menu-main">
+    <div class="pg2-emblem">
+      <div class="pg2-hex" aria-hidden="true"></div>
+      <div id="menu-pingu" class="menu-pingu" title="Clique-moi !" data-i18n-attr="title:menu.pinguTitle"></div>
+      <div class="menu-bubble" id="menu-bubble">Salut ! Moi c'est Pingu, la mascotte de KPS.</div>
+    </div>
+    <h1 class="pg2-logo" dir="ltr" aria-label="Pingu HTML Adventure">
+      <span class="pg2-logo-top"><i></i><b>&lt;PINGU&gt;</b><i></i></span>
+      <span class="pg2-logo-main">HTML ADVENTURE</span>
+    </h1>
+    <p class="pg2-tagline" data-i18n="menu.tagline">Chaque élément de la page devient ton terrain de jeu.</p>
+    <nav class="pg2-actions" aria-label="Menu principal" data-i18n-attr="aria-label:aria.menu">
+      <button id="btn-play" class="pg2-btn pg2-primary" type="button"><span class="pg2-btn-ico" aria-hidden="true">▶</span><span data-i18n="menu.playShort">Jouer</span></button>
+      <button id="btn-howto" class="pg2-btn" type="button" data-i18n="menu.howtoShort">Comment jouer</button>
+      <button id="btn-settings" class="pg2-btn" type="button" data-i18n="menu.settings">Paramètres</button>
+      <button id="btn-about" class="pg2-btn" type="button" data-i18n="menu.about">À propos</button>
+    </nav>
+    <div class="pg2-stats" id="menu-progress">
+      <div class="pg2-pill pg2-best"><span class="pg2-pill-lbl" data-i18n="menu.bestScore">Meilleur score</span><output id="best-score" class="pg2-num" dir="ltr">0</output></div>
+      <button id="btn-awards" class="pg2-pill pg2-pill-btn" type="button" title="Succès &amp; records" data-i18n-attr="title:menu.awards;aria-label:menu.awards" aria-label="Succès &amp; records">
+        <span aria-hidden="true">★</span><bdi dir="ltr" class="pg2-num"><output id="menu-stars">0</output>/<span id="menu-stars-max">30</span></bdi>
+        <span class="pg2-sep" aria-hidden="true"></span>
+        <span aria-hidden="true">🏆</span><bdi dir="ltr" class="pg2-num"><output id="menu-ach">0</output>/<span id="menu-ach-max">13</span></bdi>
+        <span class="pg2-sep" aria-hidden="true"></span>
+        <span aria-hidden="true">📄</span><bdi dir="ltr" class="pg2-num"><output id="menu-done">0</output>/10</bdi>
+      </button>
+    </div>
+    <div class="pg2-bottom">
+      <div class="pg2-seg pg2-theme" role="group" aria-label="Thème" data-i18n-attr="aria-label:set.theme">
+        <button type="button" class="pg2-seg-btn" data-theme-set="light" title="Thème clair" data-i18n-attr="title:theme.light;aria-label:theme.light" aria-label="Thème clair"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+        <button type="button" class="pg2-seg-btn" data-theme-set="dark" title="Thème sombre" data-i18n-attr="title:theme.dark;aria-label:theme.dark" aria-label="Thème sombre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+      <div class="pg2-seg pg2-lang lang-switch" role="group" aria-label="Langue" data-i18n-attr="aria-label:lang.label">
+        <button type="button" class="pg2-seg-btn lang-btn" data-lang="ar" lang="ar" aria-label="العربية"><span class="pg2-lang-full">العربية</span><span class="pg2-lang-short" aria-hidden="true">ع</span></button>
+        <button type="button" class="pg2-seg-btn lang-btn" data-lang="fr" lang="fr" aria-label="Français"><span class="pg2-lang-full">Français</span><span class="pg2-lang-short" aria-hidden="true">FR</span></button>
+        <button type="button" class="pg2-seg-btn lang-btn" data-lang="en" lang="en" aria-label="English"><span class="pg2-lang-full">English</span><span class="pg2-lang-short" aria-hidden="true">EN</span></button>
+      </div>
+      <button id="btn-sound" class="pg2-icon-btn" type="button" aria-pressed="true" title="Son" aria-label="Son"><svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </div>
+  </main>
+  <footer class="pg2-foot">
+    <span dir="ltr" class="pg2-version"><span data-i18n="menu.version">Version</span> 2.0</span>
+    <span class="credits" data-i18n="menu.creditsShort">Nuit de l'Info 2026 · Défi KPS</span>
+  </footer>
+</section>
+
+<!-- ============== À PROPOS ============== -->
+<section id="screen-about" class="screen panel" aria-label="À propos" data-i18n-attr="aria-label:about.title">
+  <div class="card pg2-about" role="dialog" aria-labelledby="about-title">
+    <div class="pg2-about-emblem" aria-hidden="true"><div class="pg2-hex"></div><div id="about-pingu" class="about-pingu"></div></div>
+    <h2 id="about-title" data-i18n="about.title">À propos</h2>
+    <p class="pg2-about-lead" data-i18n="about.lead">Pingu HTML Adventure est un jeu de plateforme où la page web <b>est</b> le niveau : chaque balise devient sol, porte, échelle, portail ou ennemi.</p>
+    <dl class="pg2-about-list">
+      <div><dt data-i18n="about.challenge">Défi</dt><dd data-i18n="about.challengeD">« Le pingouin prend la page ! », proposé par KPS (Kernel Panic Systems, ESIEA Paris), Nuit de l'Info 2026.</dd></div>
+      <div><dt data-i18n="about.tech">Technique</dt><dd data-i18n="about.techD">HTML, CSS et JavaScript vanilla. Aucun canvas, aucune image, aucune dépendance : Pingu est en SVG et les sons sont synthétisés.</dd></div>
+      <div><dt data-i18n="about.content">Contenu</dt><dd data-i18n="about.contentD">10 pages, 3 difficultés, 30 étoiles, 13 succès, 5 tenues secrètes, en français et en arabe.</dd></div>
+      <div><dt data-i18n="about.version">Version</dt><dd dir="ltr">2.0</dd></div>
+    </dl>
+    <button class="pg2-btn pg2-primary" type="button" data-close="screen-about" data-i18n="about.close">Fermer</button>
+  </div>
+</section>
+
+<section id="screen-howto" class="screen panel" aria-label="Comment jouer" data-i18n-attr="aria-label:howto.title">
+  <div class="card wide">
+    <h2 data-i18n="howto.title">Comment jouer</h2>
+    <div class="howto-grid">
+      <div>
+        <h3 data-i18n="howto.controls">Contrôles</h3>
+        <ul class="keys">
+          <li data-i18n="howto.k1"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> (ou <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd>) : se déplacer</li>
+          <li data-i18n="howto.k2"><kbd>Espace</kbd> (ou <kbd>&uarr;</kbd>/<kbd>Z</kbd>/<kbd>W</kbd>) : sauter, nager</li>
+          <li data-i18n="howto.k3"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> : grimper aux listes <code>&lt;ul&gt;</code></li>
+          <li data-i18n="howto.k4"><kbd>&darr;</kbd> : traverser une plateforme fine</li>
+          <li data-i18n="howto.k5"><kbd>Échap</kbd> / <kbd>P</kbd> : pause · <kbd>M</kbd> : son · <kbd>I</kbd> : inspecteur</li>
+          <li data-i18n="howto.k6">Sur mobile : boutons tactiles à l'écran</li>
+        </ul>
+        <h3 data-i18n="howto.goal">Objectif</h3>
+        <p data-i18n="howto.goalText">Traverse les 4 pages et touche le lien <a class="fake-link">Page suivante &rarr;</a>. Ramasse les poissons, écrase les <code>bug</code>s en leur sautant dessus et évite les stalactites.</p>
+      </div>
+      <div>
+        <h3 data-i18n="howto.elements">Les éléments HTML du monde</h3>
+        <table class="legend">
+          <tbody>
+            <tr><td><code>&lt;div&gt;</code> <code>&lt;main&gt;</code></td><td data-i18n="howto.e1">Banquise solide (plateformes)</td></tr>
+            <tr><td><code>&lt;h1&gt;</code> <code>&lt;li&gt;</code></td><td data-i18n="howto.e2">Plateformes fines (on passe dessous)</td></tr>
+            <tr><td><code>&lt;p&gt;</code></td><td data-i18n="howto.e3">Paragraphes fragiles qui s'effritent</td></tr>
+            <tr><td><code>&lt;button&gt;</code></td><td data-i18n="howto.e4">Interrupteurs, portes, ressorts, ponts « Afficher plus »</td></tr>
+            <tr><td><code>&lt;input&gt;</code></td><td data-i18n="howto.e5">Portails de téléportation</td></tr>
+            <tr><td><code>&lt;ul&gt;</code> <code>&lt;li&gt;</code></td><td data-i18n="howto.e6">Échelles… et stalactites</td></tr>
+            <tr><td><code>&lt;form&gt;</code></td><td data-i18n="howto.e7">Zone spéciale : réunis P-I-N-G-U pour la valider</td></tr>
+            <tr><td><code>&lt;textarea&gt;</code></td><td data-i18n="howto.e8">Eau glacée : Pingu nage !</td></tr>
+            <tr><td><code>&lt;span&gt;</code></td><td data-i18n="howto.e9">Poissons, lettres, cœurs à collecter</td></tr>
+            <tr><td><code>&lt;label&gt;&lt;input type=checkbox&gt;</code></td><td data-i18n="howto.e10">Points de sauvegarde</td></tr>
+            <tr><td><code>&lt;details&gt;</code></td><td data-i18n="howto.e11">Secrets cachés…</td></tr>
+            <tr><td><code>&lt;code&gt;</code></td><td data-i18n="howto.e12">Les bugs ennemis</td></tr>
+            <tr><td><code>&lt;fieldset&gt;</code></td><td data-i18n="howto.e14">Bouclier : encaisse un coup à ta place</td></tr>
+            <tr><td><code>&lt;a href&gt;</code></td><td data-i18n="howto.e13">La sortie vers la page suivante</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="tip" data-i18n="howto.tip">Astuce : appuie sur <kbd>I</kbd> en jeu pour activer le <strong>mode inspecteur</strong> et voir la balise de chaque élément du monde.</p>
+    <button class="btn primary" type="button" data-close="screen-howto" data-i18n="howto.ok">Compris !</button>
+  </div>
+</section>
+
+<section id="screen-pause" class="screen panel" aria-label="Pause" data-i18n-attr="aria-label:aria.pause">
+  <div class="card">
+    <h2 data-i18n="pause.title">Pause</h2>
+    <p class="muted" data-i18n="pause.text">La page est figée. Pingu t'attend.</p>
+    <div class="stack">
+      <button id="btn-resume" class="btn primary" type="button" data-i18n="pause.resume">Reprendre</button>
+      <button id="btn-restart-level" class="btn" type="button" data-i18n="pause.restart">Recommencer la page</button>
+      <button id="btn-pause-settings" class="btn" type="button"><span aria-hidden="true">⚙</span> <span data-i18n="menu.settings">Paramètres</span></button>
+      <button id="btn-pause-select" class="btn" type="button" data-i18n="pause.select">Sélection des niveaux</button>
+      <button id="btn-pause-sound" class="btn ghost" type="button">Son : activé</button>
+      <button id="btn-pause-howto" class="btn ghost" type="button" data-i18n="pause.howto">Comment jouer</button>
+      <button id="btn-quit" class="btn ghost" type="button" data-i18n="pause.quit">Menu principal</button>
+    </div>
+    <div class="lang-row">
+      <span class="lang-row-label" data-i18n="lang.label">Langue</span>
+      <div class="lang-switch" role="group" aria-label="Langue" data-i18n-attr="aria-label:lang.label">
+        <button type="button" class="lang-btn" data-lang="fr" lang="fr">Français</button>
+        <button type="button" class="lang-btn" data-lang="ar" lang="ar">العربية</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screen-gameover" class="screen panel" aria-label="Partie terminée" data-i18n-attr="aria-label:aria.gameover">
+  <div class="card">
+    <div class="err-code" data-i18n="go.code">Erreur 418</div>
+    <h2 data-i18n="go.title">Game Over</h2>
+    <p class="muted" data-i18n="go.text">Pingu a glissé hors de la page…</p>
+    <dl class="stats">
+      <dt data-i18n="go.score">Score</dt><dd id="go-score">0</dd>
+      <dt data-i18n="go.reached">Page atteinte</dt><dd id="go-level">1</dd>
+    </dl>
+    <div class="stack">
+      <button id="btn-continue" class="btn primary" type="button" data-i18n="go.continue">Réessayer cette page</button>
+      <button id="btn-go-select" class="btn" type="button" data-i18n="go.select">Sélection des niveaux</button>
+      <button id="btn-retry" class="btn ghost" type="button" data-i18n="go.retry">Recommencer du début</button>
+      <button id="btn-go-menu" class="btn ghost" type="button" data-i18n="go.menu">Menu principal</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-victory" class="screen panel" aria-label="Victoire" data-i18n-attr="aria-label:aria.victory">
+  <div class="card victory">
+    <div id="victory-pingu" class="victory-pingu"></div>
+    <h2 data-i18n="v.title">Page restaurée !</h2>
+    <p class="muted" data-i18n="v.text">Pingu a traversé tout le HTML. KPS est fier de lui.</p>
+    <dl class="stats">
+      <dt data-i18n="v.score">Score final</dt><dd id="v-score">0</dd>
+      <dt data-i18n="v.fish">Poissons</dt><dd id="v-fish">0</dd>
+      <dt data-i18n="v.stars">Étoiles</dt><dd id="v-stars">0/30</dd>
+      <dt data-i18n="v.secrets">Secrets</dt><dd id="v-secrets">0/10</dd>
+      <dt data-i18n="v.time">Temps total</dt><dd id="v-time">0:00</dd>
+      <dt data-i18n="v.best">Meilleur score</dt><dd id="v-best">0</dd>
+    </dl>
+    <div class="stack">
+      <button id="btn-replay" class="btn primary" type="button" data-i18n="v.replay">Rejouer</button>
+      <button id="btn-v-select" class="btn" type="button" data-i18n="le.select">Retour à la sélection</button>
+      <button id="btn-v-menu" class="btn ghost" type="button" data-i18n="v.menu">Menu principal</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============== SÉLECTION DES NIVEAUX ============== -->
+<section id="screen-select" class="screen select-screen" aria-label="Sélection des niveaux" data-i18n-attr="aria-label:sel.title">
+  <div class="select-wrap">
+    <header class="select-head">
+      <button id="btn-sel-back" class="btn ghost small back" type="button"><span class="arrow" aria-hidden="true">←</span> <span data-i18n="sel.back">Menu</span></button>
+      <div class="select-title">
+        <p class="kicker" data-i18n="sel.kicker">pingu://pages</p>
+        <h2 data-i18n="sel.title">Choisis une page</h2>
+      </div>
+      <div class="select-meta">
+        <span class="chip star-chip"><span aria-hidden="true">★</span> <bdi dir="ltr"><output id="sel-stars">0</output>/<span id="sel-stars-max">30</span></bdi></span>
+        <button id="btn-sel-diff" class="chip diff-chip" type="button" title="Changer la difficulté" data-i18n-attr="title:sel.diffTitle"><span data-i18n="set.difficulty">Difficulté</span><span data-i18n="sep.colon">&nbsp;: </span><b id="sel-diff">Normal</b></button>
+      </div>
+    </header>
+    <div id="level-grid" class="level-grid" role="list"></div>
+  </div>
+</section>
+
+<!-- ============== PARAMÈTRES ============== -->
+<section id="screen-settings" class="screen settings-screen pg2-page" aria-label="Paramètres" data-i18n-attr="aria-label:set.title">
+  <div class="pg2-bg" aria-hidden="true"><i class="hx hx1"></i><i class="hx hx2"></i><i class="sq sq1"></i><i class="dt dt1"></i><i class="dt dt2"></i></div>
+  <div class="pg2-page-wrap" role="dialog" aria-labelledby="set-title">
+    <header class="pg2-page-head">
+      <button id="btn-settings-x" class="pg2-back" type="button"><span class="pg2-arrow" aria-hidden="true">←</span> <span data-i18n="set.back">Retour</span></button>
+      <h2 id="set-title" data-i18n="set.title">Paramètres</h2>
+      <span id="set-saved" class="saved" role="status"><span aria-hidden="true">✓</span> <span data-i18n="set.saved">Enregistré automatiquement</span></span>
+    </header>
+    <div class="pg2-cards">
+      <section class="pg2-card" data-card="general" aria-labelledby="c-app">
+        <h3 id="c-app" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></span><span data-i18n="set.c.appearance">Apparence</span></h3>
+        <div class="pg2-field"><b class="pg2-field-lbl" data-i18n="set.theme">Thème</b>
+          <div class="pg2-seg pg2-seg-full" role="radiogroup" aria-label="Thème" data-i18n-attr="aria-label:set.theme">
+            <label><input type="radio" name="uiTheme" value="light"><span data-i18n="theme.light">Clair</span></label>
+            <label><input type="radio" name="uiTheme" value="dark"><span data-i18n="theme.dark">Sombre</span></label>
+            <label><input type="radio" name="uiTheme" value="auto"><span data-i18n="theme.auto">Système</span></label>
+          </div>
+          <small class="pg2-hint" id="theme-hint"></small>
+        </div>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.anim"></b><small data-i18n="set.animHint"></small></span><input id="set-anim" class="pg2-switch" type="checkbox" role="switch"></label>
+      </section>
+
+      <section class="pg2-card" data-card="lang" aria-labelledby="c-lang">
+        <h3 id="c-lang" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/></svg></span><span data-i18n="lang.label">Langue</span></h3>
+        <div class="pg2-seg pg2-seg-full lang-switch" role="group" aria-label="Langue" data-i18n-attr="aria-label:lang.label">
+          <button type="button" class="pg2-seg-btn lang-btn" data-lang="ar" lang="ar">العربية</button>
+          <button type="button" class="pg2-seg-btn lang-btn" data-lang="fr" lang="fr">Français</button>
+          <button type="button" class="pg2-seg-btn lang-btn" data-lang="en" lang="en">English</button>
+        </div>
+        <small class="pg2-hint" data-i18n="set.langHint2">Changement instantané. L'arabe s'affiche de droite à gauche, le français de gauche à droite.</small>
+        <button id="btn-use-system" class="pg2-btn pg2-btn-soft" type="button" data-i18n="set.useSystem">Utiliser la langue et le thème de l'appareil</button>
+      </section>
+
+      <section class="pg2-card" data-card="audio" aria-labelledby="c-audio">
+        <h3 id="c-audio" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg></span><span data-i18n="set.tab.audio">Audio</span></h3>
+        <label class="pg2-range"><span class="pg2-range-head"><b data-i18n="set.masterVol"></b><output id="set-master-vol-out" class="pg2-num" dir="ltr"></output></span><input id="set-master-vol" type="range" min="0" max="100" step="5"></label>
+        <label class="pg2-range"><span class="pg2-range-head"><b data-i18n="set.sfxVol"></b><output id="set-sfx-vol-out" class="pg2-num" dir="ltr"></output></span><input id="set-sfx-vol" type="range" min="0" max="100" step="5"></label>
+        <label class="pg2-range"><span class="pg2-range-head"><b data-i18n="set.musicVol"></b><output id="set-music-vol-out" class="pg2-num" dir="ltr"></output></span><input id="set-music-vol" type="range" min="0" max="100" step="5"></label>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.music"></b><small data-i18n="set.musicHint"></small></span><input id="set-music" class="pg2-switch" type="checkbox" role="switch"></label>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.sound"></b><small data-i18n="set.soundHint"></small></span><input id="set-sound" class="pg2-switch" type="checkbox" role="switch"></label>
+      </section>
+
+      <section class="pg2-card" data-card="gameplay" aria-labelledby="c-play">
+        <h3 id="c-play" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg></span><span data-i18n="set.c.gameplay">Gameplay</span></h3>
+        <fieldset class="pg2-field"><legend class="pg2-field-lbl" data-i18n="set.difficulty">Difficulté</legend>
+          <div class="pg2-seg pg2-seg-full" role="radiogroup">
+            <label><input type="radio" name="difficulty" value="easy"><span data-i18n="diff.easy">Facile</span></label>
+            <label><input type="radio" name="difficulty" value="normal"><span data-i18n="diff.normal">Normal</span></label>
+            <label><input type="radio" name="difficulty" value="hard"><span data-i18n="diff.hard">Difficile</span></label>
+          </div>
+          <small class="pg2-hint" id="diff-hint"></small>
+        </fieldset>
+        <label class="pg2-range"><span class="pg2-range-head"><b data-i18n="set.speed"></b><output id="set-speed-out" class="pg2-num" dir="ltr"></output></span><input id="set-speed" type="range" min="85" max="115" step="5"><small data-i18n="set.speedHint"></small></label>
+        <label class="pg2-range"><span class="pg2-range-head"><b data-i18n="set.sens"></b><output id="set-sens-out" class="pg2-num" dir="ltr"></output></span><input id="set-sens" type="range" min="60" max="160" step="10"><small data-i18n="set.sensHint"></small></label>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.vibration"></b><small data-i18n="set.vibrationHint"></small></span><input id="set-vibration" class="pg2-switch" type="checkbox" role="switch"></label>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.fx"></b><small data-i18n="set.fxHint"></small></span><input id="set-fx" class="pg2-switch" type="checkbox" role="switch"></label>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.shake"></b><small data-i18n="set.shakeHint"></small></span><input id="set-shake" class="pg2-switch" type="checkbox" role="switch"></label>
+      </section>
+
+      <section class="pg2-card" data-card="controls" aria-labelledby="c-ctrl">
+        <h3 id="c-ctrl" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/></svg></span><span data-i18n="set.tab.controls">Contrôles</span></h3>
+        <p class="pg2-hint" data-i18n="set.keysHint">Clique sur une touche puis appuie sur la nouvelle touche (Échap pour annuler).</p>
+        <div id="keybinds" class="keybinds"></div>
+        <p class="pg2-hint" data-i18n="set.keysAlt">Toujours actives</p>
+        <button id="btn-reset-keys" class="pg2-btn pg2-btn-soft" type="button" data-i18n="set.resetKeys">Touches par défaut</button>
+        <fieldset class="pg2-field"><legend class="pg2-field-lbl" data-i18n="set.touch">Boutons tactiles</legend>
+          <div class="pg2-seg pg2-seg-full" role="radiogroup">
+            <label><input type="radio" name="touchSize" value="s"><span data-i18n="set.size.s">S</span></label>
+            <label><input type="radio" name="touchSize" value="m"><span data-i18n="set.size.m">M</span></label>
+            <label><input type="radio" name="touchSize" value="l"><span data-i18n="set.size.l">L</span></label>
+          </div>
+        </fieldset>
+        <label class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.lefty"></b><small data-i18n="set.leftyHint"></small></span><input id="set-lefty" class="pg2-switch" type="checkbox" role="switch"></label>
+      </section>
+
+      <section class="pg2-card" data-card="data" aria-labelledby="c-data">
+        <h3 id="c-data" class="pg2-card-title"><span class="pg2-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span data-i18n="set.tab.data">Données</span></h3>
+        <div class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.resetProgress">Réinitialiser la progression</b><small data-i18n="set.resetProgressHint"></small></span><button id="btn-reset-progress" class="pg2-btn pg2-danger pg2-btn-sm" type="button" data-i18n="set.reset">Réinitialiser</button></div>
+        <div class="pg2-row"><span class="pg2-row-txt"><b data-i18n="set.defaults">Paramètres par défaut</b><small data-i18n="set.defaultsHint"></small></span><button id="btn-reset-settings" class="pg2-btn pg2-btn-sm" type="button" data-i18n="set.restore">Restaurer</button></div>
+      </section>
+    </div>
+    <footer class="pg2-page-foot">
+      <button id="btn-settings-done" class="pg2-btn pg2-primary" type="button" data-i18n="set.done">Terminé</button>
+    </footer>
+  </div>
+</section>
+
+<!-- ============== FIN DE NIVEAU ============== -->
+<section id="screen-levelend" class="screen panel" aria-label="Page terminée" data-i18n-attr="aria-label:le.aria">
+  <div class="card levelend">
+   <div class="le-col le-left">
+    <p class="kicker" id="le-kicker">Page 1 / 10</p>
+    <h2 id="le-title">Bravo !</h2>
+    <div class="le-stars" id="le-stars" aria-label="">
+      <span class="le-star">★</span><span class="le-star big">★</span><span class="le-star">★</span>
+    </div>
+    <ul class="le-criteria">
+      <li id="le-c1"><span class="ck" aria-hidden="true"></span><span data-i18n="le.c1">Page terminée</span></li>
+      <li id="le-c2"><span class="ck" aria-hidden="true"></span><span id="le-c2-text"></span></li>
+      <li id="le-c3"><span class="ck" aria-hidden="true"></span><span id="le-c3-text"></span></li>
+    </ul>
+   </div>
+   <div class="le-col le-right">
+    <dl class="stats le-stats">
+      <dt data-i18n="le.score">Score</dt><dd><output id="le-score">0</output></dd>
+      <dt data-i18n="le.time">Temps</dt><dd id="le-time">0:00</dd>
+      <dt data-i18n="le.lives">Vies restantes</dt><dd id="le-lives"></dd>
+      <dt data-i18n="le.fish">Poissons</dt><dd id="le-fish">0</dd>
+    </dl>
+    <details class="le-detail">
+      <summary data-i18n="le.detail">Détail des points</summary>
+      <dl class="stats small" id="le-breakdown"></dl>
+    </details>
+    <div id="le-badges" class="le-badges" aria-live="polite"></div>
+    <div class="stack le-actions">
+      <button id="btn-le-next" class="btn primary" type="button" data-i18n="le.next">Niveau suivant</button>
+      <button id="btn-le-replay" class="btn" type="button" data-i18n="le.replay">Rejouer</button>
+      <button id="btn-le-select" class="btn ghost" type="button" data-i18n="le.select">Retour à la sélection</button>
+    </div>
+   </div>
+  </div>
+</section>
+
+<!-- ============== SUCCÈS & RECORDS ============== -->
+<section id="screen-awards" class="screen panel" aria-label="Succès et records" data-i18n-attr="aria-label:aw.title">
+  <div class="card wide awards-card">
+    <header class="set-head">
+      <h2><span aria-hidden="true">🏆</span> <span data-i18n="aw.title">Succès &amp; records</span></h2>
+      <button class="icon-btn" type="button" data-close="screen-awards" aria-label="Fermer" data-i18n-attr="aria-label:set.close">✕</button>
+    </header>
+    <nav class="tabs" role="tablist" data-tabs="aw">
+      <button type="button" role="tab" class="tab active" data-tab="ach" aria-selected="true" data-i18n="aw.tab.ach">Succès</button>
+      <button type="button" role="tab" class="tab" data-tab="skins" aria-selected="false" data-i18n="aw.tab.skins">Récompenses</button>
+      <button type="button" role="tab" class="tab" data-tab="board" aria-selected="false" data-i18n="aw.tab.board">Records</button>
+    </nav>
+    <div class="tab-panels">
+      <div class="tab-panel active" role="tabpanel" data-panel="ach"><div id="ach-grid" class="ach-grid"></div></div>
+      <div class="tab-panel" role="tabpanel" data-panel="skins" hidden>
+        <p class="set-note" data-i18n="aw.skinsHint">Des tenues secrètes pour Pingu, débloquées par certains succès.</p>
+        <div id="skin-grid" class="skin-grid"></div>
+      </div>
+      <div class="tab-panel" role="tabpanel" data-panel="board" hidden>
+        <h3 data-i18n="aw.top">Classement personnel</h3>
+        <table class="board"><thead><tr><th>#</th><th data-i18n="aw.score">Score</th><th data-i18n="aw.page">Page</th><th data-i18n="aw.stars">Étoiles</th><th data-i18n="aw.time">Temps</th><th data-i18n="aw.diff">Difficulté</th></tr></thead><tbody id="board-body"></tbody></table>
+        <h3 data-i18n="aw.perLevel">Record par page</h3>
+        <table class="board"><thead><tr><th data-i18n="aw.page">Page</th><th data-i18n="aw.stars">Étoiles</th><th data-i18n="aw.best">Meilleur score</th><th data-i18n="aw.bestTime">Meilleur temps</th></tr></thead><tbody id="perlevel-body"></tbody></table>
+      </div>
+    </div>
+    <p class="aw-totals" id="aw-totals"></p>
+  </div>
+</section>
+
+<dialog id="confirm" class="confirm pg2-modal" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <form method="dialog">
+    <span id="confirm-icon" class="pg2-modal-ico" aria-hidden="true">!</span>
+    <h3 id="confirm-title">Confirmer</h3>
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button value="cancel" class="pg2-btn pg2-cancel" type="submit" data-i18n="dlg.cancel">Annuler</button>
+      <button value="ok" class="pg2-btn pg2-danger" type="submit" id="confirm-ok">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+
+<section id="screen-transition" class="screen transition" aria-hidden="true">
+  <div class="tr-browser">
+    <div class="browser-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <div class="browser-url" id="tr-url" dir="ltr">pingu://index.html</div>
+    </div>
+    <div class="tr-body">
+      <p class="tr-kicker" id="tr-kicker">Page 1 / 4</p>
+      <h2 id="tr-title">Bienvenue</h2>
+      <p id="tr-sub" class="muted" data-i18n="tr.loading">Chargement du DOM…</p>
+      <p id="tr-goal" class="tr-goal"></p>
+      <progress id="tr-progress" max="100" value="0"></progress>
+    </div>
+  </div>
+</section>
+
+<div id="rotate-hint" class="rotate-hint" data-i18n="rotate" hidden>Tourne ton téléphone pour un meilleur confort &#x21BB;</div>
+
+<!-- =====================================================================
+     NIVEAUX : chaque <template> est une vraie page HTML.
+     data-role indique comment le moteur interprète l'élément.
+     Les positions (--x, --y, --w, --h) sont en pixels « monde ».
+     Les éléments imbriqués (li d'un nav, span d'un h1…) sont placés
+     par le moteur de mise en page du navigateur, puis lus par le jeu.
+     ===================================================================== -->
+
+<!-- ========================= NIVEAU 1 : premiers pas ========================= -->
+<template id="level-1" data-w="2400" data-h="600" data-theme="dawn" data-url="pingu://bienvenue.html" data-par="30" data-diff="1">
+  <header class="deco site-header" style="--x:0;--y:76;--w:2400;--h:52">
+    <strong>pingu.kps</strong><span data-i18n="w.n1.tuto">Tutoriel</span><span class="muted" data-i18n="w.n1.tagline">Une page toute neuve à explorer.</span>
+  </header>
+  <aside class="sign" data-i18n="w.n1.sign1" style="--x:40;--y:330;--w:230;--h:90"><b>← →</b> pour marcher.<br><small>Ramasse les &lt;span&gt; poissons !</small></aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:900;--h:60">&lt;main&gt;</div>
+  <span data-role="coin" style="--x:250;--y:490"></span>
+  <span data-role="coin" style="--x:300;--y:490"></span>
+  <span data-role="coin" style="--x:350;--y:490"></span>
+  <span data-role="coin" style="--x:400;--y:490"></span>
+  <span data-role="coin" style="--x:450;--y:490"></span>
+  <aside class="sign small" data-i18n="w.n1.sign2" style="--x:470;--y:300;--w:220;--h:70"><b>Espace</b> pour sauter par-dessus la &lt;div&gt; !</aside>
+  <div data-role="solid" class="block" style="--x:620;--y:490;--w:60;--h:50">div</div>
+  <span data-role="coin" style="--x:638;--y:430"></span>
+  <div data-role="solid" class="block" style="--x:760;--y:450;--w:80;--h:90">div</div>
+  <span data-role="coin" style="--x:788;--y:395"></span>
+  <aside class="sign small" data-i18n="w.n1.sign3" style="--x:860;--y:250;--w:200;--h:60">Un trou ! Prends de l'élan…</aside>
+  <span data-role="coin" style="--x:930;--y:420"></span>
+  <span data-role="coin" style="--x:975;--y:420"></span>
+  <div data-role="solid" class="ground" style="--x:1020;--y:540;--w:700;--h:60">&lt;section&gt;</div>
+  <label data-role="checkpoint" style="--x:1050;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <h1 data-role="platform" class="h1-plat" data-i18n="w.n1.h1" style="--x:1220;--y:420;--w:220;--h:44">Salut&nbsp;!</h1>
+  <span data-role="coin" style="--x:1270;--y:375"></span>
+  <span data-role="coin" style="--x:1320;--y:375"></span>
+  <span data-role="coin" style="--x:1370;--y:375"></span>
+  <aside class="sign small" data-i18n="w.n1.sign4" style="--x:1440;--y:280;--w:210;--h:70">Monte les marches de &lt;div&gt;…</aside>
+  <div data-role="solid" class="block" style="--x:1520;--y:500;--w:60;--h:40">div</div>
+  <div data-role="solid" class="block" style="--x:1580;--y:460;--w:60;--h:80">div</div>
+  <div data-role="solid" class="block" style="--x:1640;--y:420;--w:80;--h:120">div</div>
+  <span data-role="coin" style="--x:1668;--y:370"></span>
+  <div data-role="solid" class="ground" style="--x:1800;--y:540;--w:600;--h:60">&lt;footer&gt;</div>
+  <div data-role="solid" class="block" style="--x:1840;--y:470;--w:60;--h:70">div</div>
+  <details data-role="secret" class="secret" style="--x:1930;--y:330;--w:140">
+    <summary data-i18n="w.n1.secret">Psst…</summary>
+    <div class="secret-box"><span data-role="gem"></span><span data-role="coin"></span></div>
+  </details>
+  <aside class="sign small" data-i18n="w.n1.sign5" style="--x:2080;--y:260;--w:200;--h:70">Touche le lien &lt;a&gt; pour finir !</aside>
+  <a data-role="exit" data-i18n="w.next" href="#2" style="--x:2250;--y:440;--w:110;--h:100">Page suivante →</a>
+</template>
+
+<!-- ========================= NIVEAU 2 : sauts et plateformes ========================= -->
+<template id="level-2" data-w="3000" data-h="600" data-theme="sky" data-url="pingu://blog.html" data-par="40" data-diff="1">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3000;--h:52">
+    <strong>blog.kps</strong><span data-i18n="w.nav.blog">Blog</span><span class="muted" data-i18n="w.n2.tagline">Articles empilés dans les nuages.</span>
+  </header>
+  <aside class="sign" data-i18n="w.n2.sign1" style="--x:40;--y:300;--w:240;--h:96">Les &lt;p&gt; sont des plateformes fines :<br>on saute <b>à travers</b> par-dessous !</aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:520;--h:60">&lt;body&gt;</div>
+  <p data-role="platform" class="p-plat" data-i18n="w.n2.p1" style="--x:300;--y:440;--w:140;--h:28">Article 1</p>
+  <p data-role="platform" class="p-plat" data-i18n="w.n2.p2" style="--x:480;--y:350;--w:140;--h:28">Article 2</p>
+  <p data-role="platform" class="p-plat" data-i18n="w.n2.p3" style="--x:660;--y:260;--w:160;--h:28">Article 3</p>
+  <span data-role="coin" style="--x:355;--y:400"></span>
+  <span data-role="coin" style="--x:535;--y:310"></span>
+  <span data-role="coin" style="--x:700;--y:220"></span>
+  <span data-role="coin" style="--x:760;--y:220"></span>
+  <div data-role="solid" class="ground" style="--x:860;--y:540;--w:500;--h:60">&lt;article&gt;</div>
+  <nav class="nav-plat" style="--x:920;--y:430;--w:420;--h:40">
+    <ul>
+      <li data-role="platform" data-i18n="w.nav.home">Accueil</li>
+      <li data-role="platform" data-i18n="w.nav.blog">Blog</li>
+      <li data-role="platform" data-i18n="w.nav.contact">Contact</li>
+    </ul>
+  </nav>
+  <blockquote data-role="platform" class="quote-plat" data-i18n="w.n2.quote" style="--x:1000;--y:300;--w:260;--h:30">« Sauter, c'est la vie. »</blockquote>
+  <span data-role="coin" style="--x:1050;--y:255"></span>
+  <span data-role="coin" style="--x:1110;--y:255"></span>
+  <span data-role="coin" style="--x:1170;--y:255"></span>
+  <span data-role="coin" style="--x:1440;--y:450"></span>
+  <div data-role="solid" class="ground" style="--x:1510;--y:540;--w:400;--h:60">&lt;aside&gt;</div>
+  <label data-role="checkpoint" style="--x:1530;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <aside class="sign small" data-i18n="w.n2.sign2" style="--x:1700;--y:280;--w:200;--h:70">Une &lt;div&gt; qui bouge : saute dessus !</aside>
+  <div data-role="solid" class="mover" data-move="300,0,4" style="--x:1950;--y:470;--w:120;--h:22"></div>
+  <span data-role="coin" style="--x:2100;--y:400"></span>
+  <span data-role="coin" style="--x:2200;--y:400"></span>
+  <div data-role="solid" class="ground" style="--x:2400;--y:540;--w:600;--h:60">&lt;footer&gt;</div>
+  <p data-role="platform" class="p-plat" data-i18n="w.n2.p4" style="--x:2430;--y:430;--w:120;--h:28">Commentaires</p>
+  <p data-role="platform" class="p-plat" data-i18n="w.n2.p5" style="--x:2490;--y:330;--w:110;--h:28">Répondre</p>
+  <div data-role="solid" class="block" style="--x:2600;--y:300;--w:40;--h:240">div</div>
+  <p data-role="platform" class="p-plat catwalk" data-i18n="w.n2.drop" style="--x:2640;--y:300;--w:360;--h:28">↓ ↓ ↓</p>
+  <aside class="sign small" data-i18n="w.n2.sign3" style="--x:2700;--y:180;--w:230;--h:70"><b>↓</b> pour traverser une plateforme fine !</aside>
+  <details data-role="secret" class="secret" style="--x:2410;--y:190;--w:110">
+    <summary data-i18n="w.n2.secret">Archives</summary>
+    <div class="secret-box"><span data-role="gem"></span><span data-role="life"></span></div>
+  </details>
+  <a data-role="exit" data-i18n="w.next" href="#3" style="--x:2840;--y:440;--w:110;--h:100">Page suivante →</a>
+</template>
+
+<!-- ========================= NIVEAU 3 : obstacles et ennemis ========================= -->
+<template id="level-3" data-w="3200" data-h="600" data-theme="code" data-url="pingu://debug.html" data-par="45" data-diff="2">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3200;--h:52">
+    <strong>debug.js</strong><span data-i18n="w.n3.console">Console : 3 erreurs</span><span class="muted" data-i18n="w.n3.tagline">Des bugs rampent partout…</span>
+  </header>
+  <aside class="sign" data-i18n="w.n3.sign1" style="--x:40;--y:300;--w:240;--h:96">Saute <b>sur</b> un &lt;code&gt;bug&lt;/code&gt; pour le corriger.<br><small>De côté, il fait mal !</small></aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:800;--h:60">&lt;script&gt;</div>
+  <code data-role="enemy" data-min="300" data-max="780" data-speed="50" style="--x:560;--y:508">bug</code>
+  <span data-role="coin" style="--x:400;--y:440"></span>
+  <span data-role="coin" style="--x:450;--y:440"></span>
+  <span data-role="coin" style="--x:500;--y:440"></span>
+  <ul data-role="spikes" class="spikes" style="--x:800;--y:550;--w:160;--h:30"><li></li><li></li><li></li><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:800;--y:580;--w:160;--h:20"></div>
+  <aside class="sign small" data-i18n="w.n3.sign2" style="--x:760;--y:300;--w:210;--h:60">Les &lt;ul&gt; piquants : on saute !</aside>
+  <span data-role="coin" style="--x:870;--y:430"></span>
+  <div data-role="solid" class="ground" style="--x:960;--y:540;--w:900;--h:60">&lt;function&gt;</div>
+  <label data-role="checkpoint" style="--x:980;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <p data-role="platform" class="p-plat" data-i18n="w.n3.p1" style="--x:1180;--y:430;--w:200;--h:28">// TODO : corriger</p>
+  <span data-role="coin" style="--x:1230;--y:390"></span>
+  <span data-role="coin" style="--x:1290;--y:390"></span>
+  <code data-role="enemy" data-min="1150" data-max="1460" data-speed="70" style="--x:1300;--y:508">bug</code>
+  <ul data-role="spikes" class="spikes" style="--x:1520;--y:520;--w:80;--h:20"><li></li><li></li><li></li></ul>
+  <code data-role="enemy" data-min="1620" data-max="1850" data-speed="60" style="--x:1700;--y:508">bug</code>
+  <div data-role="solid" class="ground" style="--x:1920;--y:540;--w:700;--h:60">&lt;try&gt;</div>
+  <label data-role="checkpoint" style="--x:1940;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <ul data-role="spikes" class="spikes" style="--x:2100;--y:520;--w:50;--h:20"><li></li><li></li></ul>
+  <code data-role="enemy" data-min="2250" data-max="2600" data-speed="85" style="--x:2400;--y:508">bug</code>
+  <details data-role="secret" class="secret" style="--x:2250;--y:330;--w:130">
+    <summary data-i18n="w.n3.secret">console.log ?</summary>
+    <div class="secret-box"><span data-role="gem"></span><span data-role="life"></span></div>
+  </details>
+  <div data-role="solid" class="block" style="--x:2170;--y:470;--w:50;--h:70">div</div>
+  <ul data-role="spikes" class="spikes" style="--x:2620;--y:550;--w:60;--h:30"><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:2620;--y:580;--w:60;--h:20"></div>
+  <div data-role="solid" class="ground" style="--x:2680;--y:540;--w:520;--h:60">&lt;catch&gt;</div>
+  <code data-role="enemy" data-min="2850" data-max="3030" data-speed="95" style="--x:2950;--y:508">bug</code>
+  <a data-role="exit" data-i18n="w.next" href="#4" style="--x:3060;--y:440;--w:110;--h:100">Page suivante →</a>
+  <fieldset data-role="shield" aria-label="Bouclier" data-i18n-attr="aria-label:w.shield" style="--x:462;--y:430"></fieldset>
+</template>
+
+<!-- ========================= NIVEAU 6 : l'énigme HTML ========================= -->
+<template id="level-6" data-w="3000" data-h="600" data-theme="puzzle" data-url="pingu://enigme.html" data-par="70" data-diff="3">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3000;--h:52">
+    <strong data-i18n="w.n6.brand">Énigme</strong><span data-i18n="w.n6.step">Mot de passe : 4 lettres</span><span class="muted" data-i18n="w.n6.hint">Indice : le langage de cette page.</span>
+  </header>
+  <aside class="sign" data-i18n="w.n6.sign1" style="--x:40;--y:290;--w:250;--h:110">Le &lt;form&gt; demande un mot de passe : <b>H T M L</b>.<br>Chaque lettre est cachée par une énigme…</aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:1250;--h:60">&lt;main&gt;</div>
+  <!-- Énigme 1 : la cage flottante, accessible par un portail -->
+  <aside class="sign small" data-i18n="w.n6.r1" style="--x:300;--y:400;--w:180;--h:50">« Entre sans porte. »</aside>
+  <input data-role="portal" data-portal="A" data-to="B" type="text" value="portail A" readonly tabindex="-1" style="--x:400;--y:496;--w:88;--h:44" aria-label="Portail A" data-i18n-attr="value:w.portalA;aria-label:w.portalA.aria">
+  <div data-role="solid" class="cage" style="--x:600;--y:300;--w:220;--h:20"></div>
+  <div data-role="solid" class="cage" style="--x:600;--y:180;--w:20;--h:120"></div>
+  <div data-role="solid" class="cage" style="--x:800;--y:180;--w:20;--h:120"></div>
+  <div data-role="solid" class="cage" style="--x:600;--y:170;--w:220;--h:12"></div>
+  <input data-role="portal" data-portal="B" data-to="A" type="text" value="portail B" readonly tabindex="-1" style="--x:624;--y:256;--w:88;--h:44" aria-label="Portail B" data-i18n-attr="value:w.portalB;aria-label:w.portalB.aria">
+  <span data-role="letter" data-letter="H" style="--x:750;--y:250"></span>
+  <!-- Énigme 2 : en haut de la liste -->
+  <aside class="sign small" data-i18n="w.n6.r2" style="--x:880;--y:400;--w:200;--h:50">« Grimpe la liste jusqu'au sommet. »</aside>
+  <div data-role="platform" class="ice-plat" style="--x:900;--y:200;--w:160;--h:20"></div>
+  <ul data-role="ladder" class="ladder" style="--x:1000;--y:200;--w:56;--h:340"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <span data-role="letter" data-letter="T" style="--x:915;--y:150"></span>
+  <span data-role="coin" style="--x:1020;--y:160"></span>
+  <!-- Énigme 3 : le pont caché -->
+  <aside class="sign small" data-i18n="w.n6.r3" style="--x:1250;--y:330;--w:210;--h:60">« Affiche plus… pour traverser. »</aside>
+  <button data-role="grow" data-i18n="w.grow" data-grow="560" type="button" style="--x:1150;--y:500;--w:110;--h:40">Afficher plus</button>
+  <ul data-role="spikes" class="spikes" style="--x:1250;--y:550;--w:450;--h:30"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:1250;--y:580;--w:450;--h:20"></div>
+  <span data-role="letter" data-letter="M" style="--x:1500;--y:440"></span>
+  <div data-role="solid" class="ground" style="--x:1700;--y:540;--w:1300;--h:60">&lt;section&gt;</div>
+  <label data-role="checkpoint" style="--x:1720;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <!-- Énigme 4 : le <details> -->
+  <aside class="sign small" data-i18n="w.n6.r4" style="--x:1800;--y:260;--w:200;--h:60">« Le dernier secret se cogne d'en dessous. »</aside>
+  <div data-role="solid" class="block" style="--x:1920;--y:470;--w:60;--h:70">div</div>
+  <details data-role="secret" class="secret" style="--x:2010;--y:330;--w:140">
+    <summary data-i18n="w.n6.secret">Indice ?</summary>
+    <div class="secret-box"><span data-role="letter" data-letter="L"></span><span data-role="coin"></span></div>
+  </details>
+  <!-- Le formulaire final -->
+  <form data-role="zone" class="form-zone" data-word="HTML" style="--x:2300;--y:110;--w:460;--h:430" onsubmit="return false">
+    <span class="form-legend">&lt;form id="enigme"&gt;</span>
+    <label class="pass-label"><span data-i18n="w.l2.pass">Mot de passe :</span><input data-role="passfield" type="text" readonly tabindex="-1" value="_ _ _ _"></label>
+    <button data-role="door" data-requires="HTML" class="gate" type="submit" disabled style="--x:150;--y:0;--w:52;--h:430"><span>submit</span></button>
+  </form>
+  <span data-role="coin" style="--x:2800;--y:490"></span>
+  <a data-role="exit" data-i18n="w.next" href="#7" style="--x:2860;--y:440;--w:110;--h:100">Page suivante →</a>
+</template>
+
+<!-- ========================= NIVEAU 8 : parcours avancé ========================= -->
+<template id="level-8" data-w="3600" data-h="600" data-theme="sunset" data-url="pingu://expert.html" data-par="55" data-diff="4">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3600;--h:52">
+    <strong>expert.css</strong><span data-i18n="w.n8.step">:hover, :active, :focus…</span><span class="muted" data-i18n="w.n8.tagline">Réservé aux pingouins agiles.</span>
+  </header>
+  <aside class="sign" data-i18n="w.n8.sign1" style="--x:40;--y:300;--w:240;--h:90">Ces &lt;p&gt; s'effritent.<br><b>Ne t'arrête pas !</b></aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:420;--h:60">&lt;html&gt;</div>
+  <ul data-role="spikes" class="spikes" style="--x:420;--y:550;--w:660;--h:30"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:420;--y:580;--w:660;--h:20"></div>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.n8.c1" style="--x:500;--y:470;--w:100;--h:26">:hover</p>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.n8.c2" style="--x:690;--y:430;--w:100;--h:26">:active</p>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.n8.c3" style="--x:880;--y:470;--w:100;--h:26">:focus</p>
+  <span data-role="coin" style="--x:540;--y:420"></span>
+  <span data-role="coin" style="--x:730;--y:380"></span>
+  <span data-role="coin" style="--x:920;--y:420"></span>
+  <div data-role="solid" class="ground" style="--x:1080;--y:540;--w:540;--h:60">&lt;body&gt;</div>
+  <label data-role="checkpoint" style="--x:1100;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <code data-role="enemy" data-min="1260" data-max="1615" data-speed="115" style="--x:1450;--y:508">bug</code>
+  <aside class="sign small" data-i18n="w.n8.sign2" style="--x:1520;--y:250;--w:220;--h:60">Deux &lt;div&gt; mobiles… calcule ton saut !</aside>
+  <div data-role="solid" class="mover" data-move="0,-160,3" style="--x:1660;--y:480;--w:110;--h:22"></div>
+  <div data-role="solid" class="mover" data-move="240,0,3.5" style="--x:1860;--y:320;--w:120;--h:22"></div>
+  <span data-role="coin" style="--x:1700;--y:280"></span>
+  <span data-role="coin" style="--x:2000;--y:270"></span>
+  <span data-role="coin" style="--x:2100;--y:270"></span>
+  <div data-role="solid" class="ground" style="--x:2240;--y:360;--w:400;--h:240">&lt;div class="hero"&gt;</div>
+  <label data-role="checkpoint" style="--x:2260;--y:320"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <h1 class="fallers" style="--x:2380;--y:70;--w:220;--h:80"><span data-role="faller">!</span><span data-role="faller">!</span></h1>
+  <details data-role="secret" class="secret" style="--x:2430;--y:200;--w:110">
+    <summary data-i18n="w.n8.secret">:target</summary>
+    <div class="secret-box"><span data-role="gem"></span><span data-role="life"></span></div>
+  </details>
+  <div data-role="solid" class="ground" style="--x:2640;--y:540;--w:960;--h:60">&lt;footer&gt;</div>
+  <ul data-role="spikes" class="spikes" style="--x:2830;--y:520;--w:60;--h:20"><li></li><li></li></ul>
+  <button data-role="bounce" data-i18n="w.send" type="button" style="--x:2930;--y:504;--w:90;--h:36">Envoyer</button>
+  <code data-role="enemy" data-min="3130" data-max="3400" data-speed="120" style="--x:3200;--y:508">bug</code>
+  <aside class="sign small" data-i18n="w.n8.sign3" style="--x:2900;--y:330;--w:180;--h:60">La sortie est tout en haut !</aside>
+  <div data-role="platform" class="ice-plat" style="--x:3120;--y:260;--w:480;--h:20"></div>
+  <span data-role="coin" style="--x:3200;--y:215"></span>
+  <span data-role="coin" style="--x:3260;--y:215"></span>
+  <a data-role="exit" data-i18n="w.next" href="#9" style="--x:3420;--y:160;--w:110;--h:100">Page suivante →</a>
+  <fieldset data-role="shield" aria-label="Bouclier" data-i18n-attr="aria-label:w.shield" style="--x:552;--y:410"></fieldset>
+</template>
+
+<!-- ========================= NIVEAU 9 : contre la montre ========================= -->
+<template id="level-9" data-w="4000" data-h="600" data-theme="terminal" data-url="pingu://chrono.html" data-par="25" data-limit="40" data-diff="4">
+  <header class="deco site-header" style="--x:0;--y:76;--w:4000;--h:52">
+    <strong>chrono.sh</strong><span data-i18n="w.n9.step">$ timeout 50s ./pingu</span><span class="muted" data-i18n="w.n9.tagline">Chaque &lt;time&gt; rapporte des secondes.</span>
+  </header>
+  <aside class="sign" data-i18n="w.n9.sign1" style="--x:40;--y:300;--w:250;--h:96">Défi chronométré !<br>Ramasse les &lt;time&gt; : <b>+5 s</b>.</aside>
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:900;--h:60">&lt;pre&gt;</div>
+  <time data-role="clock" datetime="PT5S" style="--x:480;--y:470">+5s</time>
+  <span data-role="coin" style="--x:600;--y:490"></span>
+  <span data-role="coin" style="--x:660;--y:490"></span>
+  <span data-role="coin" style="--x:960;--y:430"></span>
+  <div data-role="solid" class="ground" style="--x:1050;--y:540;--w:700;--h:60">&lt;kbd&gt;</div>
+  <p data-role="platform" class="p-plat" data-i18n="w.n9.p1" style="--x:1240;--y:430;--w:160;--h:28">sleep 0</p>
+  <time data-role="clock" datetime="PT5S" style="--x:1300;--y:370">+5s</time>
+  <code data-role="enemy" data-min="1150" data-max="1540" data-speed="80" style="--x:1450;--y:508">bug</code>
+  <input data-role="portal" data-portal="A" data-to="B" type="text" value="portail A" readonly tabindex="-1" style="--x:1640;--y:496;--w:88;--h:44" aria-label="Portail A" data-i18n-attr="value:w.portalA;aria-label:w.portalA.aria">
+  <aside class="sign small" data-i18n="w.n9.sign2" style="--x:1560;--y:300;--w:200;--h:60">Un mur ? Prends le &lt;input&gt; !</aside>
+  <div data-role="solid" class="block wall" style="--x:1800;--y:120;--w:40;--h:420">div</div>
+  <div data-role="solid" class="ground" style="--x:1750;--y:540;--w:1350;--h:60">&lt;samp&gt;</div>
+  <input data-role="portal" data-portal="B" data-to="A" type="text" value="portail B" readonly tabindex="-1" style="--x:1900;--y:496;--w:88;--h:44" aria-label="Portail B" data-i18n-attr="value:w.portalB;aria-label:w.portalB.aria">
+  <label data-role="checkpoint" style="--x:2050;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <time data-role="clock" datetime="PT5S" style="--x:2200;--y:470">+5s</time>
+  <button data-role="bounce" data-i18n="w.send" type="button" style="--x:2400;--y:504;--w:90;--h:36">Envoyer</button>
+  <div data-role="platform" class="ice-plat" style="--x:2500;--y:240;--w:600;--h:20"></div>
+  <time data-role="clock" datetime="PT5S" style="--x:2700;--y:180">+5s</time>
+  <span data-role="coin" style="--x:2600;--y:200"></span>
+  <span data-role="coin" style="--x:2800;--y:200"></span>
+  <span data-role="coin" style="--x:2900;--y:200"></span>
+  <code data-role="enemy" data-min="2600" data-max="3000" data-speed="90" style="--x:2800;--y:508">bug</code>
+  <div data-role="solid" class="ground" style="--x:3200;--y:540;--w:800;--h:60">&lt;output&gt;</div>
+  <span data-role="coin" style="--x:3150;--y:430"></span>
+  <ul data-role="spikes" class="spikes" style="--x:3400;--y:520;--w:80;--h:20"><li></li><li></li><li></li></ul>
+  <time data-role="clock" datetime="PT5S" style="--x:3430;--y:400">+5s</time>
+  <code data-role="enemy" data-min="3560" data-max="3820" data-speed="110" style="--x:3700;--y:508">bug</code>
+  <details data-role="secret" class="secret" style="--x:3560;--y:330;--w:120">
+    <summary data-i18n="w.n9.secret">--help</summary>
+    <div class="secret-box"><span data-role="gem"></span><time data-role="clock" data-bonus="10" datetime="PT10S">+10s</time></div>
+  </details>
+  <div data-role="solid" class="block" style="--x:3500;--y:470;--w:50;--h:70">div</div>
+  <a data-role="exit" data-i18n="w.next" href="#10" style="--x:3850;--y:440;--w:110;--h:100">Page suivante →</a>
+</template>
+
+<!-- ===== NIVEAU 4 (ancienne page 1) ===== -->
+<template id="level-4" data-diff="2" data-w="3000" data-h="600" data-theme="day" data-url="pingu://index.html" data-title="Bienvenue sur la page" data-sub="index.html : les bases du HTML" data-par="70">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3000;--h:52">
+    <strong>pingu.kps</strong><span data-i18n="w.nav.home">Accueil</span><span data-i18n="w.nav.blog">Blog</span><span data-i18n="w.nav.contact">Contact</span><span class="muted" data-i18n="w.l1.tagline">Une page tout à fait normale… pour l'instant.</span>
+  </header>
+
+  <aside class="sign" data-i18n="w.l1.sign1" style="--x:30;--y:330;--w:230;--h:96">
+    <b>&larr; &rarr;</b> pour marcher<br><b>Espace</b> pour sauter<br><small>Ramasse les &lt;span&gt; poissons !</small>
+  </aside>
+
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:720;--h:60">&lt;main&gt;</div>
+
+  <span data-role="coin" style="--x:250;--y:490"></span>
+  <span data-role="coin" style="--x:290;--y:490"></span>
+  <span data-role="coin" style="--x:330;--y:490"></span>
+
+  <h1 data-role="platform" class="h1-plat" data-i18n="w.l1.h1" style="--x:300;--y:420;--w:260;--h:44">Bienvenue&nbsp;!</h1>
+  <span data-role="coin" style="--x:370;--y:375"></span>
+  <span data-role="coin" style="--x:410;--y:375"></span>
+  <span data-role="coin" style="--x:450;--y:375"></span>
+
+  <code data-role="enemy" data-min="420" data-max="640" data-speed="55" style="--x:580;--y:508">bug</code>
+
+  <aside class="sign small" data-i18n="w.l1.sign2" style="--x:570;--y:250;--w:200;--h:70">Saute <b>sur</b> les &lt;code&gt;bug&lt;/code&gt; pour les corriger !</aside>
+
+  <div data-role="solid" class="ground" style="--x:790;--y:540;--w:630;--h:60">&lt;section&gt;</div>
+
+  <nav class="nav-plat" style="--x:880;--y:410;--w:420;--h:40">
+    <ul>
+      <li data-role="platform" data-i18n="w.nav.home">Accueil</li>
+      <li data-role="platform" data-i18n="w.nav.blog">Blog</li>
+      <li data-role="platform" data-i18n="w.nav.contact">Contact</li>
+    </ul>
+  </nav>
+  <span data-role="coin" style="--x:918;--y:368"></span>
+  <span data-role="coin" style="--x:1042;--y:368"></span>
+  <span data-role="coin" style="--x:1166;--y:368"></span>
+
+  <aside class="sign small" data-i18n="w.l1.sign3" style="--x:1180;--y:250;--w:230;--h:70">Ce &lt;button&gt; cache du contenu… monte dessus&nbsp;!</aside>
+  <button data-role="grow" data-i18n="w.grow" data-grow="480" type="button" style="--x:1330;--y:500;--w:110;--h:40">Afficher plus</button>
+
+  <span data-role="coin" style="--x:1520;--y:440"></span>
+  <span data-role="coin" style="--x:1580;--y:440"></span>
+  <span data-role="coin" style="--x:1640;--y:440"></span>
+  <span data-role="coin" style="--x:1700;--y:440"></span>
+
+  <div data-role="solid" class="ground" style="--x:1800;--y:540;--w:1200;--h:60">&lt;article&gt;</div>
+
+  <label data-role="checkpoint" style="--x:1830;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+
+  <p data-role="platform" class="p-plat" data-i18n="w.l1.p" style="--x:1990;--y:440;--w:150;--h:30">Lorem ipsum glacé.</p>
+
+  <details data-role="secret" class="secret" style="--x:2120;--y:320;--w:150">
+    <summary data-i18n="w.l1.secret">Spoiler&nbsp;?</summary>
+    <div class="secret-box">
+      <span data-role="gem"></span>
+      <span data-role="coin"></span>
+      <span data-role="coin"></span>
+      <span data-role="life"></span>
+    </div>
+  </details>
+
+  <button data-role="switch" data-i18n="w.switch" data-target="door-1" type="button" style="--x:2280;--y:510;--w:76;--h:30">Ouvrir</button>
+  <button id="door-1" data-role="door" type="button" disabled style="--x:2420;--y:140;--w:48;--h:400"><span>porte.lock</span></button>
+
+  <code data-role="enemy" data-min="2490" data-max="2800" data-speed="75" style="--x:2600;--y:508">bug</code>
+  <span data-role="coin" style="--x:2560;--y:470"></span>
+  <span data-role="coin" style="--x:2620;--y:470"></span>
+  <span data-role="coin" style="--x:2680;--y:470"></span>
+
+  <a data-role="exit" data-i18n="w.next" href="#5" style="--x:2860;--y:440;--w:110;--h:100">Page suivante &rarr;</a>
+</template>
+
+<!-- ===== NIVEAU 5 (ancienne page 2) ===== -->
+<template id="level-5" data-diff="3" data-w="3400" data-h="700" data-theme="form" data-url="pingu://formulaire.html" data-title="Formulaire d'inscription" data-sub="formulaire.html : un mot de passe glacé" data-par="110">
+  <header class="deco site-header" style="--x:0;--y:76;--w:3400;--h:52">
+    <strong data-i18n="w.l2.brand">Inscription</strong><span data-i18n="w.l2.step">Étape 1 : trouver le mot de passe</span><span class="muted" data-i18n="w.l2.required">Champs obligatoires : P · I · N · G · U</span>
+  </header>
+
+  <aside class="sign" data-i18n="w.l2.sign1" style="--x:40;--y:300;--w:260;--h:110">Le mot de passe est éparpillé en &lt;span&gt;.<br>Réunis <b>P I N G U</b> pour valider le &lt;form&gt; !</aside>
+
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:600;--h:160">&lt;form-body&gt;</div>
+
+  <textarea data-role="water" readonly tabindex="-1" style="--x:600;--y:548;--w:500;--h:142" aria-label="Eau glacée" data-i18n-attr="aria-label:w.water">~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~</textarea>
+  <div data-role="solid" class="ground thin" style="--x:600;--y:690;--w:500;--h:10"></div>
+  <aside class="sign small" data-i18n="w.l2.sign2" style="--x:640;--y:400;--w:220;--h:70">&lt;textarea&gt; = eau glacée.<br>Espace pour nager !</aside>
+
+  <span data-role="letter" data-letter="P" style="--x:760;--y:630"></span>
+  <span data-role="coin" style="--x:680;--y:600"></span>
+  <span data-role="coin" style="--x:860;--y:600"></span>
+  <span data-role="coin" style="--x:920;--y:640"></span>
+
+  <input data-role="portal" data-portal="A" data-to="B" type="text" value="portail A" readonly tabindex="-1" style="--x:1000;--y:640;--w:88;--h:44" aria-label="Portail A" data-i18n-attr="value:w.portalA;aria-label:w.portalA.aria">
+
+  <div data-role="solid" class="ground" style="--x:1100;--y:540;--w:660;--h:160">&lt;fieldset&gt;</div>
+
+  <div data-role="platform" class="ice-plat" style="--x:1180;--y:200;--w:200;--h:20"></div>
+  <input data-role="portal" data-portal="B" data-to="A" type="text" value="portail B" readonly tabindex="-1" style="--x:1196;--y:156;--w:88;--h:44" aria-label="Portail B" data-i18n-attr="value:w.portalB;aria-label:w.portalB.aria">
+  <span data-role="letter" data-letter="N" style="--x:1320;--y:150"></span>
+
+  <code data-role="enemy" data-min="1250" data-max="1590" data-speed="70" style="--x:1400;--y:508">bug</code>
+
+  <button data-role="bounce" data-i18n="w.send" type="button" style="--x:1600;--y:504;--w:90;--h:36">Envoyer</button>
+  <aside class="sign small" data-i18n="w.l2.sign3" style="--x:1440;--y:340;--w:170;--h:60">Un bouton « Envoyer »… ça propulse !</aside>
+
+  <div data-role="platform" class="ice-plat" style="--x:1660;--y:250;--w:300;--h:20"></div>
+  <span data-role="letter" data-letter="I" style="--x:1820;--y:200"></span>
+  <span data-role="coin" style="--x:1720;--y:210"></span>
+  <span data-role="coin" style="--x:1900;--y:210"></span>
+
+  <div data-role="solid" class="ground" style="--x:1900;--y:540;--w:600;--h:160">&lt;div class="row"&gt;</div>
+  <label data-role="checkpoint" style="--x:1920;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+
+  <code data-role="enemy" data-min="2050" data-max="2490" data-speed="95" style="--x:2100;--y:508">bug</code>
+  <code data-role="enemy" data-min="2050" data-max="2490" data-speed="70" style="--x:2380;--y:508">bug</code>
+  <span data-role="letter" data-letter="U" style="--x:2260;--y:420"></span>
+  <p data-role="platform" class="p-plat" data-i18n="w.l2.required.p" style="--x:2200;--y:450;--w:140;--h:28">champ requis</p>
+
+  <div data-role="solid" class="mover" data-move="260,0,4.5" style="--x:2520;--y:470;--w:120;--h:22"></div>
+  <span data-role="letter" data-letter="G" style="--x:2700;--y:360"></span>
+
+  <details data-role="secret" class="secret" style="--x:1990;--y:140;--w:150">
+    <summary data-i18n="w.l2.secret">Mot de passe oublié&nbsp;?</summary>
+    <div class="secret-box">
+      <span data-role="gem"></span>
+      <span data-role="life"></span>
+    </div>
+  </details>
+
+  <div data-role="solid" class="ground" style="--x:2900;--y:540;--w:500;--h:160">&lt;footer&gt;</div>
+
+  <form data-role="zone" class="form-zone" style="--x:2920;--y:110;--w:460;--h:430" onsubmit="return false">
+    <span class="form-legend">&lt;form id="connexion"&gt;</span>
+    <label class="pass-label"><span data-i18n="w.l2.pass">Mot de passe :</span><input data-role="passfield" type="text" readonly tabindex="-1" value="_ _ _ _ _"></label>
+    <button data-role="door" data-requires="PINGU" class="gate" type="submit" disabled style="--x:150;--y:0;--w:52;--h:430"><span>submit</span></button>
+  </form>
+
+  <a data-role="exit" data-i18n="w.next" href="#6" style="--x:3250;--y:440;--w:110;--h:100">Page suivante &rarr;</a>
+</template>
+
+<!-- ===== NIVEAU 7 (ancienne page 3) ===== -->
+<template id="level-7" data-diff="4" data-w="2600" data-h="1200" data-theme="night" data-url="pingu://liste.html" data-title="La grande liste" data-sub="liste.html : on grimpe dans les &lt;ul&gt;" data-par="120">
+  <aside class="sign" data-i18n="w.l3.sign" style="--x:40;--y:950;--w:250;--h:100">Les &lt;ul&gt; sont des échelles :<br><b>&uarr; &darr;</b> pour grimper.<br><small>Les &lt;p&gt; s'effritent vite…</small></aside>
+
+  <div data-role="solid" class="ground" style="--x:0;--y:1140;--w:900;--h:60">&lt;ol start="1"&gt;</div>
+
+  <ul data-role="spikes" class="spikes" style="--x:900;--y:1150;--w:400;--h:30">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+  <div data-role="solid" class="ground thin" style="--x:900;--y:1180;--w:400;--h:20"></div>
+
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.l3.fragile" style="--x:950;--y:1060;--w:110;--h:26">Texte fragile</p>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.l3.veryFragile" style="--x:1140;--y:1060;--w:110;--h:26">Très fragile</p>
+
+  <div data-role="solid" class="ground" style="--x:1300;--y:1140;--w:520;--h:60">&lt;li&gt;</div>
+  <code data-role="enemy" data-min="1320" data-max="1640" data-speed="85" style="--x:1500;--y:1108">bug</code>
+
+  <ul data-role="ladder" class="ladder" style="--x:1720;--y:800;--w:56;--h:340">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+  <span data-role="coin" style="--x:1737;--y:1000"></span>
+  <span data-role="coin" style="--x:1737;--y:920"></span>
+  <span data-role="coin" style="--x:1737;--y:840"></span>
+
+  <div data-role="platform" class="ice-plat" style="--x:1400;--y:800;--w:620;--h:20"></div>
+  <label data-role="checkpoint" style="--x:1480;--y:760"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <code data-role="enemy" data-min="1790" data-max="2015" data-speed="90" style="--x:1880;--y:768">bug</code>
+
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.l3.item1" style="--x:1240;--y:720;--w:100;--h:26">item 1</p>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.l3.item2" style="--x:1060;--y:640;--w:100;--h:26">item 2</p>
+  <p data-role="crumble" class="p-plat crumble" data-i18n="w.l3.item3" style="--x:880;--y:560;--w:100;--h:26">item 3</p>
+  <span data-role="coin" style="--x:1280;--y:670"></span>
+  <span data-role="coin" style="--x:1100;--y:590"></span>
+  <span data-role="coin" style="--x:920;--y:510"></span>
+
+  <div data-role="solid" class="ground" style="--x:300;--y:480;--w:520;--h:40">&lt;ul class="menu"&gt;</div>
+  <label data-role="checkpoint" style="--x:440;--y:440"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+
+  <details data-role="secret" class="secret" style="--x:620;--y:380;--w:130">
+    <summary data-i18n="w.l3.secret">Voir +</summary>
+    <div class="secret-box">
+      <span data-role="gem"></span>
+      <span data-role="coin"></span>
+      <span data-role="life"></span>
+    </div>
+  </details>
+
+  <ul data-role="ladder" class="ladder" style="--x:330;--y:160;--w:56;--h:320">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <div data-role="platform" class="ice-plat" style="--x:200;--y:160;--w:800;--h:20"></div>
+  <code data-role="enemy" data-min="520" data-max="995" data-speed="100" style="--x:700;--y:128">bug</code>
+  <span data-role="coin" style="--x:560;--y:110"></span>
+  <span data-role="coin" style="--x:620;--y:110"></span>
+  <span data-role="coin" style="--x:680;--y:110"></span>
+
+  <div data-role="solid" class="mover" data-move="340,0,5" style="--x:1040;--y:200;--w:120;--h:22"></div>
+  <span data-role="coin" style="--x:1200;--y:130"></span>
+  <span data-role="coin" style="--x:1300;--y:130"></span>
+  <span data-role="coin" style="--x:1400;--y:130"></span>
+
+  <div data-role="solid" class="ground" style="--x:1620;--y:200;--w:980;--h:30">&lt;li class="last"&gt;</div>
+  <code data-role="enemy" data-min="1700" data-max="2080" data-speed="105" style="--x:1800;--y:168">bug</code>
+  <ul data-role="spikes" class="spikes" style="--x:2120;--y:180;--w:80;--h:20">
+    <li></li><li></li><li></li>
+  </ul>
+  <code data-role="enemy" data-min="2230" data-max="2450" data-speed="115" style="--x:2300;--y:168">bug</code>
+
+  <a data-role="exit" data-i18n="w.next" href="#8" style="--x:2480;--y:100;--w:100;--h:100">Page suivante &rarr;</a>
+  <fieldset data-role="shield" aria-label="Bouclier" data-i18n-attr="aria-label:w.shield" style="--x:1740;--y:955"></fieldset>
+</template>
+
+<!-- ===== NIVEAU 10 : le grand final (ancienne page 4, étendue) ===== -->
+<template id="level-10" data-diff="5" data-w="5000" data-h="600" data-theme="glitch" data-url="pingu://404.html" data-title="Erreur 404 : la page se casse !" data-sub="404.html : fuis la sélection « Ctrl+A → Suppr »" data-par="80">
+  <div data-role="chaser" class="chaser" style="--x:0;--y:0;--w:0;--h:600"><span data-i18n="w.l4.chaser">Ctrl+A &rarr; Suppr</span></div>
+
+  <aside class="sign glitchy" data-i18n="w.l4.sign" style="--x:60;--y:300;--w:240;--h:96">Quelqu'un supprime la page !<br><b>Cours</b> vers la droite !</aside>
+
+  <div data-role="solid" class="ground" style="--x:0;--y:540;--w:820;--h:60">&lt;body&gt;</div>
+
+  <h1 class="fallers" style="--x:420;--y:70;--w:340;--h:80">
+    <span data-role="faller">4</span><span data-role="faller">0</span><span data-role="faller">4</span>
+  </h1>
+  <span data-role="coin" style="--x:340;--y:490"></span>
+  <span data-role="coin" style="--x:600;--y:490"></span>
+
+  <div data-role="solid" class="ground" style="--x:940;--y:540;--w:580;--h:60">&lt;div&gt;</div>
+  <label data-role="checkpoint" style="--x:960;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <ul data-role="spikes" class="spikes" style="--x:1150;--y:520;--w:120;--h:20">
+    <li></li><li></li><li></li><li></li>
+  </ul>
+  <code data-role="enemy" data-min="1300" data-max="1515" data-speed="120" style="--x:1400;--y:508">bug</code>
+
+  <p data-role="crumble" class="p-plat crumble" style="--x:1580;--y:480;--w:100;--h:26">null</p>
+  <p data-role="crumble" class="p-plat crumble" style="--x:1760;--y:440;--w:100;--h:26">undefined</p>
+  <p data-role="crumble" class="p-plat crumble" style="--x:1940;--y:480;--w:100;--h:26">NaN</p>
+  <span data-role="coin" style="--x:1800;--y:390"></span>
+
+  <div data-role="solid" class="ground" style="--x:2120;--y:540;--w:640;--h:60">&lt;section&gt;</div>
+  <label data-role="checkpoint" style="--x:2140;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <code data-role="enemy" data-min="2280" data-max="2640" data-speed="135" style="--x:2300;--y:508">bug</code>
+  <code data-role="enemy" data-min="2280" data-max="2640" data-speed="105" style="--x:2560;--y:508">bug</code>
+
+  <details data-role="secret" class="secret" style="--x:2380;--y:330;--w:120">
+    <summary>&lt;!-- ? --&gt;</summary>
+    <div class="secret-box">
+      <span data-role="gem"></span>
+      <span data-role="life"></span>
+    </div>
+  </details>
+
+  <button data-role="bounce" data-i18n="w.send" type="button" style="--x:2660;--y:504;--w:90;--h:36">Envoyer</button>
+
+  <div data-role="platform" class="ice-plat" style="--x:2720;--y:230;--w:340;--h:20"></div>
+  <span data-role="coin" style="--x:2800;--y:185"></span>
+  <span data-role="coin" style="--x:2860;--y:185"></span>
+  <span data-role="coin" style="--x:2920;--y:185"></span>
+  <span data-role="coin" style="--x:2980;--y:185"></span>
+
+  <ul data-role="spikes" class="spikes" style="--x:2760;--y:560;--w:300;--h:24">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+  <div data-role="solid" class="ground thin" style="--x:2760;--y:584;--w:300;--h:16"></div>
+
+  <div data-role="solid" class="ground" style="--x:3060;--y:540;--w:540;--h:60">&lt;html&gt;</div>
+  <code data-role="enemy" data-min="3100" data-max="3380" data-speed="140" style="--x:3200;--y:508">bug</code>
+
+  <aside class="sign glitchy" data-i18n="w.l10.sign2" style="--x:3300;--y:300;--w:220;--h:70">Le &lt;html&gt; craque… continue !</aside>
+  <ul data-role="spikes" class="spikes" style="--x:3600;--y:560;--w:500;--h:24"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:3600;--y:584;--w:500;--h:16"></div>
+  <p data-role="crumble" class="p-plat crumble" style="--x:3680;--y:480;--w:100;--h:26">void</p>
+  <p data-role="crumble" class="p-plat crumble" style="--x:3870;--y:450;--w:100;--h:26">throw</p>
+  <span data-role="coin" style="--x:3910;--y:400"></span>
+  <div data-role="solid" class="ground" style="--x:4080;--y:540;--w:320;--h:60">&lt;head&gt;</div>
+  <label data-role="checkpoint" style="--x:4090;--y:500"><input type="checkbox" tabindex="-1"> <span data-i18n="w.save">Sauvegarder</span></label>
+  <code data-role="enemy" data-min="4200" data-max="4395" data-speed="140" style="--x:4300;--y:508">bug</code>
+  <ul data-role="spikes" class="spikes" style="--x:4400;--y:560;--w:340;--h:24"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <div data-role="solid" class="ground thin" style="--x:4400;--y:584;--w:340;--h:16"></div>
+  <div data-role="solid" class="mover" data-move="160,0,2.6" style="--x:4430;--y:470;--w:120;--h:22"></div>
+  <span data-role="coin" style="--x:4560;--y:400"></span>
+  <div data-role="solid" class="ground" style="--x:4740;--y:540;--w:260;--h:60">&lt;/html&gt;</div>
+  <a data-role="exit" class="final" data-i18n="w.l4.exit" href="#victoire" style="--x:4840;--y:420;--w:130;--h:120">sudo restore&nbsp;page</a>
+  <fieldset data-role="shield" aria-label="Bouclier" data-i18n-attr="aria-label:w.shield" style="--x:352;--y:480"></fieldset>
+</template>
+
+<script src="js/host.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-game.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/pingu.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/level.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/menus.js"></script>
+</body>
+</html>

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* the Pingu game has its own, isolated CSS (shadow DOM): Tailwind does not need to read it */
+@source not "../public/games";
 
 @theme {
   --color-teal: #0e7c7b;
@@ -33,3 +35,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Pingu Adventure in full screen: nothing of Wasla's chrome may sit over the game */
+html[data-pingu-full] .animate-rise { animation: none; }
+html[data-pingu-full] [data-tabs] { display: none; }

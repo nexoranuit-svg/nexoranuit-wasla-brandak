@@ -15,6 +15,7 @@ ready-made cards. Live at <https://wasla-brandak.vercel.app/>, in English and Fr
 | **Notifications** | Registrations, new club members, club events and new classmates, live with unread badges. |
 | **Cards** | Every event, club and profile comes with generated cards: poster, social post, story, countdown, "I'll be there" card, link preview, recruitment poster, member card, club programme, student card, QR card. |
 | **Design Studio** | Pick a card, fill it from an event, club or profile, edit it, then download PNG, export SVG or share it. |
+| **Pingu Adventure** | The team's Nuit de l'Info 2026 game (KPS challenge), played inside Wasla at `/pingu`: a platformer whose world is made of the page's own HTML elements. |
 
 ## Backend (Supabase)
 
@@ -85,6 +86,17 @@ Tickets and certificates are not editable in the Studio, so they can't be forged
 
 The app uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only.
 
+## Pingu Adventure (Nuit de l'Info 2026)
+
+The game lives in its own folder, `public/games/pingu-html-adventure/` (a copy of the game project, unchanged),
+and is opened from the **Pingu Adventure** entry of the main menu, the home page banner or the footer.
+The page `src/pages/Pingu.tsx` asks the game's own script, `pingu-embed.js`, to mount it in a Wasla element:
+the game's `<div>`, `<button>`, `<ul>`, `<form>`… are added to Wasla's DOM inside a shadow root (no iframe),
+so neither site styles nor game styles leak into the other. Wasla's language (EN/FR) is passed to the game and
+follows the game when the player switches there; the game's settings and progress are kept in `localStorage`.
+
+Architecture, API, update procedure and challenge compliance: [`docs/PINGU-INTEGRATION.md`](docs/PINGU-INTEGRATION.md).
+
 ## Development
 
 ```bash
@@ -102,4 +114,5 @@ src/components/ layout, UI primitives, card preview/gallery, pickers
 src/pages/      home, welcome, auth, events, clubs, profile & classmates, messages, search, studio, help
 api/            link previews (Vercel functions)
 public/kit/     Brandak designs exported for Wasla (converted by convert.py)
+public/games/pingu-html-adventure/   the Pingu Adventure game (own folder, mounted by src/pages/Pingu.tsx)
 ```

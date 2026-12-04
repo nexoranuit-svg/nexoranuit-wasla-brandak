@@ -1,0 +1,123 @@
+/* ==========================================================
+   i18n : sélecteur de langue + adaptations arabe / RTL.
+   Le monde du jeu (#game) et les commandes tactiles restent en
+   LTR : la physique et le sens de la course ne changent pas.
+   Seule l'interface (menus, HUD, écrans, textes) passe en RTL.
+   ========================================================== */
+
+/* ---------- sélecteur FR / AR ---------- */
+.lang-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #dde5f1;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.12);
+  direction: ltr;               /* FR toujours à gauche, AR à droite */
+}
+.lang-btn {
+  min-width: 38px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4a5a7a;
+  font: 800 13px var(--font);
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .12s;
+}
+.lang-btn[lang="ar"] { font-family: var(--font-ar); font-size: 15px; }
+.lang-btn:hover { color: #1d2a44; }
+.lang-btn:active { transform: scale(.94); }
+.lang-btn.active {
+  background: #1d2a44;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(29,42,68,.35);
+}
+.lang-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+.browser-bar .lang-switch { margin-inline-start: 10px; }
+
+/* ligne « Langue » de l'écran pause */
+.lang-row {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 16px; padding-top: 14px;
+  border-top: 1px solid #dbe6f5;
+  font-size: 14px; color: #5b6b8c; font-weight: 700;
+}
+.lang-row .lang-btn { height: 32px; padding: 0 16px; }
+
+/* ---------- police arabe ---------- */
+:root {
+  --font-ar: "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Arabic Typesetting", "Arial", "DejaVu Sans", sans-serif;
+}
+html[lang="ar"] { --font: var(--font-ar); }
+html[lang="ar"] body { font-family: var(--font-ar); }
+
+/* l'arabe est une écriture liée : jamais d'espacement entre lettres ni de capitales forcées */
+html[lang="ar"] :is(.kicker, .hud-label, .card h2, .tr-kicker, .tr-body h2, .h1-plat, .site-header, .sign, .err-code, .lang-row) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[lang="ar"] .hud-label { font-size: 11px; opacity: .8; }
+html[lang="ar"] .kicker { font-size: 14px; }
+html[lang="ar"] .pitch { line-height: 1.8; font-size: 17px; }
+html[lang="ar"] .keys { line-height: 1.95; }
+html[lang="ar"] .card .muted { line-height: 1.6; }
+html[lang="ar"] .legend { line-height: 1.4; }
+html[lang="ar"] .btn { font-size: 16px; }
+html[lang="ar"] .tr-kicker { font-family: var(--font-ar); font-size: 14px; }
+html[lang="ar"] .err-code { font-family: var(--font-ar); font-size: 13px; }
+html[lang="ar"] .sign.glitchy { font-family: var(--font-ar); }
+
+/* ---------- RTL de l'interface ---------- */
+/* Le code, les touches et les nombres restent lisibles de gauche à droite */
+html[lang="ar"] :is(code, kbd, output, .t-html) { unicode-bidi: isolate; direction: ltr; }
+html[dir="rtl"] .stats dd { direction: ltr; unicode-bidi: isolate; text-align: left; }
+html[dir="rtl"] .ls-buttons .btn { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .menu-bubble::after { left: auto; right: 30px; }
+html[dir="rtl"] .menu-bubble { direction: rtl; }
+html[dir="rtl"] .tip, html[dir="rtl"] .legend td { text-align: right; }
+html[dir="rtl"] .legend td:first-child { direction: ltr; text-align: right; }
+html[dir="rtl"] .hud-chip { align-items: flex-start; }
+html[dir="rtl"] .toast { direction: rtl; }
+
+/* ---------- textes DANS le monde (le monde reste LTR) ---------- */
+html[lang="ar"] .level [data-i18n],
+html[lang="ar"] .pingu-bubble { direction: rtl; unicode-bidi: isolate; }
+/* le bandeau <header> du site garde son ordre LTR (très large : il est lu depuis la gauche) */
+html[lang="ar"] .level .site-header { direction: ltr; }
+html[lang="ar"] .level .sign { line-height: 1.55; }
+html[lang="ar"] .pingu-bubble { font-size: 14px; line-height: 1.45; }
+/* les boutons du monde ont une taille fixe : texte arabe un peu plus compact */
+html[lang="ar"] .level button[data-i18n] { font-size: 15px; line-height: 1.1; }
+html[lang="ar"] .level [data-role="grow"].grown { font-size: 14px; }
+html[lang="ar"] .level [data-role="exit"] { font-size: 16px; }
+html[lang="ar"] .level [data-role="exit"].final { direction: ltr; font-family: var(--mono); font-size: 15px; }
+html[lang="ar"] .level .secret summary { font-size: 14px; }
+html[lang="ar"] .level [data-role="checkpoint"] { font-size: 13px; }
+html[lang="ar"] .level .p-plat { font-family: var(--font-ar); font-style: normal; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .browser-bar .lang-switch { margin-inline-start: 6px; }
+  .lang-btn { min-width: 34px; height: 26px; padding: 0 9px; font-size: 12px; }
+  .lang-btn[lang="ar"] { font-size: 14px; }
+  html[lang="ar"] .pitch { font-size: 15px; line-height: 1.7; }
+}
+@media (max-height: 440px) and (min-width: 600px) {
+  html[lang="ar"] .pitch { font-size: 13px; line-height: 1.5; }
+  html[lang="ar"] .btn { font-size: 14px; }
+  .lang-row { margin-top: 8px; padding-top: 8px; }
+}
+
+/* libellés arabes plus longs dans les statistiques */
+html[lang="ar"] .stats { max-width: 340px; }
+
+/* 3 langues : la ligne « Langue » de la pause passe à la ligne sur petit écran */
+.lang-row { flex-wrap: wrap; row-gap: 8px; }
+.lang-row .lang-switch { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+@media (max-width: 380px) {
+  .lang-row .lang-btn { padding: 0 11px; }
+}

@@ -1,0 +1,128 @@
+/* ==========================================================
+   Pingu — animations du personnage
+   Hitbox moteur : 34 × 46 ; sprite : 50 × 59 (décalé)
+   ========================================================== */
+.pingu {
+  position: absolute;
+  left: 0; top: 0;
+  width: 34px; height: 46px;
+  z-index: 50;
+  will-change: transform;
+  pointer-events: none;
+}
+.pingu-flip {
+  position: absolute;
+  left: -8px; top: -13px;
+  width: 50px; height: 59px;
+  transform-origin: 50% 100%;
+}
+.pingu.left .pingu-flip { transform: scaleX(-1); }
+.pingu-sprite { width: 100%; height: 100%; transform-origin: 50% 100%; }
+.pingu-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.pingu-svg g { transform-box: fill-box; }
+
+.pg-flip-b { transform-origin: 80% 10%; }
+.pg-flip-f { transform-origin: 20% 10%; }
+.pg-foot { transform-origin: 50% 50%; }
+.pg-lids rect { transition: height .06s; }
+.pg-scarf-tail { transform-origin: 90% 0%; animation: scarf 1.2s ease-in-out infinite; }
+@keyframes scarf { 50% { transform: rotate(14deg); } }
+
+/* Clignement des yeux */
+.pg-eyes { animation: blink 4.2s infinite; transform-origin: 50% 40%; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+/* IDLE : respiration */
+.pingu.idle .pingu-sprite { animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.03, .97); } }
+
+/* WALK : dandinement */
+.pingu.walk .pingu-sprite { animation: waddle .32s ease-in-out infinite alternate; }
+@keyframes waddle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.pingu.walk .pg-foot-f { animation: stepA .32s ease-in-out infinite alternate; }
+.pingu.walk .pg-foot-b { animation: stepB .32s ease-in-out infinite alternate; }
+@keyframes stepA { from { transform: translateY(-3px); } to { transform: translateY(0); } }
+@keyframes stepB { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.pingu.walk .pg-flip-f { animation: flapSmall .32s ease-in-out infinite alternate; }
+.pingu.walk .pg-flip-b { animation: flapSmallB .32s ease-in-out infinite alternate; }
+@keyframes flapSmall { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+@keyframes flapSmallB { from { transform: rotate(10deg); } to { transform: rotate(-12deg); } }
+
+/* JUMP / FALL */
+.pingu.jump .pingu-sprite { transform: scale(.92, 1.1); transition: transform .1s; }
+.pingu.jump .pg-flip-f { transform: rotate(-60deg); }
+.pingu.jump .pg-flip-b { transform: rotate(60deg); }
+.pingu.fall .pg-flip-f { animation: flap .18s linear infinite alternate; }
+.pingu.fall .pg-flip-b { animation: flapB .18s linear infinite alternate; }
+@keyframes flap { from { transform: rotate(-70deg); } to { transform: rotate(-20deg); } }
+@keyframes flapB { from { transform: rotate(70deg); } to { transform: rotate(20deg); } }
+.pingu.fall .pg-eyes { transform: scale(1.15); }
+
+/* LAND : écrasement */
+.pingu.land .pingu-sprite { animation: squash .2s ease-out; }
+@keyframes squash { 30% { transform: scale(1.18, .8); } }
+
+/* SWIM */
+.pingu.swim .pingu-sprite { animation: swim .5s ease-in-out infinite alternate; }
+@keyframes swim { from { transform: rotate(60deg) translateY(4px); } to { transform: rotate(75deg) translateY(4px); } }
+.pingu.swim .pg-flip-f { animation: flap .25s linear infinite alternate; }
+.pingu.swim .pg-flip-b { animation: flapB .25s linear infinite alternate; }
+
+/* CLIMB */
+.pingu.climb .pg-flip-f { animation: climbA .3s steps(2) infinite; }
+.pingu.climb .pg-flip-b { animation: climbB .3s steps(2) infinite; }
+.pingu.climb.still .pg-flip-f, .pingu.climb.still .pg-flip-b { animation-play-state: paused; }
+@keyframes climbA { 0% { transform: rotate(-110deg); } 100% { transform: rotate(-30deg); } }
+@keyframes climbB { 0% { transform: rotate(30deg); } 100% { transform: rotate(110deg); } }
+
+/* WIN */
+.pingu.win .pingu-sprite { animation: winjump .5s ease-in-out infinite; }
+.pingu.win .pg-flip-f { transform: rotate(-120deg); }
+.pingu.win .pg-flip-b { transform: rotate(120deg); }
+@keyframes winjump { 50% { transform: translateY(-14px) rotate(-6deg); } }
+
+/* DEAD */
+.pingu.dead .pingu-sprite { animation: deadspin .9s ease-in forwards; }
+@keyframes deadspin { to { transform: translateY(-40px) rotate(540deg) scale(.6); opacity: 0; } }
+
+/* Invulnérable : clignote */
+.pingu.hurt .pingu-flip { animation: hurtblink .12s steps(2) infinite; }
+@keyframes hurtblink { 50% { opacity: .25; } }
+
+/* Mode disco (code secret) */
+.pingu.disco .pingu-sprite { filter: hue-rotate(0deg) saturate(1.6); animation-name: none; }
+.pingu.disco .pingu-svg { animation: disco 1s linear infinite; }
+@keyframes disco { to { filter: hue-rotate(360deg); } }
+.pingu-hat { display: none; }
+.pingu.disco .pingu-hat {
+  display: block; position: absolute; left: 10px; top: -28px;
+  width: 0; height: 0;
+  border-left: 9px solid transparent; border-right: 9px solid transparent;
+  border-bottom: 20px solid #ffd23f;
+  filter: drop-shadow(0 0 4px #ff4fd8);
+}
+
+/* Bulle de dialogue */
+.pingu-bubble {
+  position: absolute;
+  left: 50%; bottom: 62px;
+  transform: translateX(-50%) scale(.6);
+  transform-origin: 50% 100%;
+  min-width: 120px; max-width: 240px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #fff;
+  color: #14203a;
+  font: 600 13px/1.25 var(--font);
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  white-space: normal;
+}
+.pingu-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px;
+  border: 7px solid transparent; border-bottom: 0; border-top-color: #fff;
+}
+.pingu-bubble code { color: #e63946; font-family: var(--mono); font-size: 12px; }
+.pingu.talking .pingu-bubble { opacity: 1; transform: translateX(-50%) scale(1); }
