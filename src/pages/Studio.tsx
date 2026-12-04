@@ -176,8 +176,8 @@ export function StudioPage() {
               )}
               {fields.includes('art') && (
                 <>
-                  <CategoryPicker label={t.studio.illustration} value={d.category} onChange={(category) => { setCustomArt(false); up({ category, art: artUrl(category) }); }} />
-                  <PhotoPicker value={customArt ? d.art : undefined} onChange={(v) => { setCustomArt(!!v); up({ art: v ?? artUrl(d.category) }); }} label={t.studio.upload} removeLabel={t.studio.removeImage} />
+                  <CategoryPicker label={t.studio.illustration} value={d.category} onChange={(category) => { setCustomArt(false); up({ category, art: artUrl(category, d.lang) }); }} />
+                  <PhotoPicker value={customArt ? d.art : undefined} onChange={(v) => { setCustomArt(!!v); up({ art: v ?? artUrl(d.category, d.lang) }); }} label={t.studio.upload} removeLabel={t.studio.removeImage} />
                 </>
               )}
             </Card>

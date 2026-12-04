@@ -3,12 +3,12 @@ import { useT } from '../lib/i18n';
 import { ButtonLink, Card, EmptyState, PageHeader } from '../components/ui';
 
 export function HelpPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     <>
       <div className="mb-8 grid items-center gap-6 md:grid-cols-[1.4fr_1fr]">
         <PageHeader title={t.help.title} lead={t.help.lead} />
-        <img src={kit('help')} alt="" className="mx-auto w-56 mix-blend-multiply md:w-64" />
+        <img src={kit('help', lang)} alt="" className="mx-auto w-56 mix-blend-multiply md:w-64" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-3">
@@ -31,7 +31,7 @@ export function HelpPage() {
             </div>
           </Card>
           <div className="flex items-center gap-4 rounded-3xl bg-saffron-l p-5">
-            <img src={kit('tip')} alt="" className="size-20 shrink-0 mix-blend-multiply" />
+            <img src={kit('tip', lang)} alt="" className="size-20 shrink-0 mix-blend-multiply" />
             <p className="text-sm font-medium">{t.help.tip}</p>
           </div>
           <Card className="p-5"><h2 className="font-display text-lg font-bold">{t.help.contact}</h2><p className="mt-1 text-sm text-muted">{t.help.contactText}</p></Card>

@@ -27,13 +27,13 @@ export function useClub(id: string) {
 }
 
 export function ClubCard({ c }: { c: Club }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const joined = useStore((s) => s.joined.includes(c.id));
   const count = useStore((s) => s.events.filter((e) => e.clubId === c.id && daysUntil(e.date) >= 0).length);
   return (
     <Link to={`/clubs/${c.id}`} className="group flex flex-col rounded-3xl bg-paper p-4 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-ink/20">
       <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="size-20 rounded-2xl bg-teal-l p-1"><img src={artUrl(c.category)} alt="" className="size-full mix-blend-multiply" /></div>
+        <div className="size-20 rounded-2xl bg-teal-l p-1"><img src={artUrl(c.category, lang)} alt="" className="size-full mix-blend-multiply" /></div>
         <div className="flex flex-wrap justify-end gap-1.5">{joined && <Pill tone="teal">✓ {t.clubs.joinedBadge}</Pill>}{c.shared && <Pill tone="saffron">{t.common.shared}</Pill>}</div>
       </div>
       <h3 className="font-display text-lg font-bold leading-snug group-hover:text-teal-d">{c.name}</h3>
@@ -44,7 +44,7 @@ export function ClubCard({ c }: { c: Club }) {
 }
 
 export function ClubsPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const clubs = useStore((s) => s.clubs);
   const joined = useStore((s) => s.joined);
   const loaded = useStore((s) => s.loaded);
@@ -61,7 +61,7 @@ export function ClubsPage() {
       {!loaded ? <Loading label={t.common.loading} /> : loadError && clubs.length === 0 ? (
         <Card className="px-6"><EmptyState img={kit('offline')} title={t.common.loadError}><Button onClick={() => loadPublic()}>{t.common.retry}</Button></EmptyState></Card>
       ) : clubs.length === 0 ? (
-        <Card className="px-6"><EmptyState img={kit('onb-share')} title={t.clubs.emptyTitle} text={t.clubs.emptyText}><ButtonLink to="/clubs/new">+ {t.clubs.new}</ButtonLink></EmptyState></Card>
+        <Card className="px-6"><EmptyState img={kit('onb-share', lang)} title={t.clubs.emptyTitle} text={t.clubs.emptyText}><ButtonLink to="/clubs/new">+ {t.clubs.new}</ButtonLink></EmptyState></Card>
       ) : (
         <>
           <div className="relative mb-5">
@@ -129,17 +129,17 @@ function ClubFormInner({ existing }: { existing?: Club }) {
 }
 
 function ClubHero({ c, children }: { c: Club; children?: ReactNode }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     <Card className="overflow-hidden">
       <div className="grid md:grid-cols-[1.4fr_1fr]">
         <div className="p-6 sm:p-8">
-          <div className="mb-3 flex flex-wrap items-start gap-2"><Pill tone="ink">{t.cat[c.category]}</Pill>{c.shared && <Pill tone="saffron">{t.common.shared}</Pill>}<span className="-mt-3 ml-auto rounded-2xl bg-teal-l p-1 md:hidden"><img src={artUrl(c.category)} alt="" className="size-16 mix-blend-multiply" /></span></div>
+          <div className="mb-3 flex flex-wrap items-start gap-2"><Pill tone="ink">{t.cat[c.category]}</Pill>{c.shared && <Pill tone="saffron">{t.common.shared}</Pill>}<span className="-mt-3 ml-auto rounded-2xl bg-teal-l p-1 md:hidden"><img src={artUrl(c.category, lang)} alt="" className="size-16 mix-blend-multiply" /></span></div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{c.name}</h1>
           <p className="mt-3 max-w-xl whitespace-pre-line text-lg text-ink/85">{c.description}</p>
           {children}
         </div>
-        <div className="hidden items-center justify-center bg-teal-l p-6 md:flex"><img src={artUrl(c.category)} alt="" className="w-full max-w-64 mix-blend-multiply" /></div>
+        <div className="hidden items-center justify-center bg-teal-l p-6 md:flex"><img src={artUrl(c.category, lang)} alt="" className="w-full max-w-64 mix-blend-multiply" /></div>
       </div>
     </Card>
   );

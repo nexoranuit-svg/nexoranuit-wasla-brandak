@@ -83,7 +83,7 @@ The QR code on the ticket opens `/t/<code>`, which calls `verify_ticket`:
 Cancelling a registration invalidates its ticket. Students cannot write ticket codes or check-in columns.
 Tickets and certificates are not editable in the Studio, so they can't be forged with a fake QR code.
 
-Everything the app shows or generates uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only. A few exported pack images carry the Arabic wordmark (#59, #66, #98, #152, #161, #177); they are kept in `public/kit/` but not displayed. The full mapping is in [`docs/BRANDAK-MAPPING.md`](docs/BRANDAK-MAPPING.md).
+Everything the app shows or generates uses the logo without the Arabic wordmark (`public/brand/*-en.png`), since the interface is in English and French only. A few exported pack images carry the Arabic wordmark (#59, #66, #98, #152, #161, #177); they are kept in `public/kit/` but not displayed. Six pack designs have French words drawn in them (#1, #4, #5, #20, #21, #57); `localise.py` redraws just those labels in English (same font, size and place), and the English interface, cards and link previews use these `-en` versions. The full mapping is in [`docs/BRANDAK-MAPPING.md`](docs/BRANDAK-MAPPING.md).
 
 ## Development
 
@@ -101,5 +101,5 @@ src/cards/      SVG card templates, QR codes, PNG/SVG export
 src/components/ layout, UI primitives, card preview/gallery, pickers
 src/pages/      home, welcome, auth, events, clubs, profile & classmates, messages, search, studio, help
 api/            link previews (Vercel functions)
-public/kit/     Brandak designs exported for Wasla (converted by convert.py)
+public/kit/     Brandak designs exported for Wasla (converted by convert.py; English labels by localise.py)
 ```

@@ -8,11 +8,21 @@ import { Button, Card, errText, Field, Input, toast } from '../components/ui';
 
 const safeNext = () => { const n = query('next'); return n && n.startsWith('/') && !n.startsWith('//') ? n : '/'; };
 const site = () => window.location.origin;
+// An email link that has expired or was already used comes back as `#error_code=…`. Read it once at load,
+// before the app moves on, so the sign-in or reset page can say so instead of failing silently.
+let linkError = new URLSearchParams(window.location.hash.slice(1)).get('error_code');
+if (linkError) history.replaceState(history.state, '', window.location.pathname + window.location.search);
+function LinkNotice() {
+  const { t } = useT();
+  const [show] = useState(() => { const e = linkError; linkError = null; return !!e; });
+  return show ? <p role="alert" className="rounded-2xl bg-saffron-l px-4 py-3 text-sm font-medium text-[#8A5A12]">{t.auth.linkExpired}</p> : null;
+}
 
 function AuthShell({ title, lead, art = 'onb-welcome', children, foot }: { title: string; lead?: string; art?: string; children: ReactNode; foot?: ReactNode }) {
+  const { lang } = useT();
   return (
     <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-[1fr_minmax(0,420px)]">
-      <div className="hidden md:block"><img src={kit(art)} alt="" className="mx-auto w-full max-w-sm mix-blend-multiply" /></div>
+      <div className="hidden md:block"><img src={kit(art, lang)} alt="" className="mx-auto w-full max-w-sm mix-blend-multiply" /></div>
       <div>
         <img src={LOGO} alt="Wasla" className="mb-6 h-9 w-auto md:hidden" />
         <h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1>
@@ -53,6 +63,7 @@ export function SignIn() {
     <AuthShell title={t.auth.signInTitle} lead={next ? t.auth.gateText : t.auth.signInLead}
       foot={<>{t.auth.noAccount} <Link to={'/signup' + (next ? '?next=' + encodeURIComponent(next) : '')} className="font-semibold text-teal-d underline">{t.auth.signUp}</Link></>}>
       <form onSubmit={submit} className="space-y-4">
+        <LinkNotice />
         <Field label={t.auth.email}><Input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label={t.auth.password}><Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <ErrorLine msg={err} />
@@ -141,6 +152,7 @@ export function ResetPassword() {
     <AuthShell title={t.auth.resetTitle} lead={t.auth.resetLead} art="help">
       {sent ? <p className="text-ink/85">{fill(t.auth.resetSent, { email: email.trim() })}</p> : (
         <form onSubmit={submit} className="space-y-4">
+          <LinkNotice />
           <Field label={t.auth.email}><Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           <ErrorLine msg={err} />
           <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? t.common.loading : t.auth.resetSend}</Button>

@@ -4,6 +4,8 @@ export type Lang = 'en' | 'fr';
 const CATS = ['workshop', 'meeting', 'visit', 'competition', 'social', 'announcement'] as const;
 type Cat = (typeof CATS)[number];
 export const ART: Record<Cat, string> = { workshop: 'art-ideas', meeting: 'art-planning', visit: 'art-places', competition: 'trophy', social: 'onb-share', announcement: 'onb-notify' };
+/** Illustrations #4 and #5 have French words drawn in them; English previews use their English version. */
+export const ogArt = (v: { art: string; lang: Lang }) => (v.lang === 'en' && (v.art === 'onb-share' || v.art === 'onb-notify') ? `${v.art}-en` : v.art);
 export const CAT_LABEL: Record<Lang, Record<Cat, string>> = {
   en: { workshop: 'Workshop', meeting: 'Meeting', visit: 'Visit & trip', competition: 'Competition', social: 'Social', announcement: 'Announcement' },
   fr: { workshop: 'Atelier', meeting: 'Réunion', visit: 'Visite & sortie', competition: 'Compétition', social: 'Rencontre', announcement: 'Annonce' },

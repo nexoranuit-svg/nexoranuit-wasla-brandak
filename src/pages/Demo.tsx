@@ -113,7 +113,7 @@ export function DemoPage() {
     <div className="space-y-10">
       <CardGallery key="me" ids={['profile', 'qr']} data={c.profile} name={c.profile.name} />
       <Card className="flex flex-col items-center gap-4 p-6 text-center sm:flex-row sm:text-left">
-        <img src={kit('onb-welcome')} alt="" className="size-28 shrink-0 mix-blend-multiply" />
+        <img src={kit('onb-welcome', lang)} alt="" className="size-28 shrink-0 mix-blend-multiply" />
         <div className="flex-1">
           <h2 className="font-display text-xl font-bold">{t.demo.finishTitle}</h2>
           <p className="mt-1 text-ink/80">{t.demo.finishText}</p>

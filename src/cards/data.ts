@@ -7,14 +7,14 @@ import type { CardData } from './templates';
 
 export function blank(lang: Lang): CardData {
   return {
-    lang, title: '', subtitle: '', date: '', time: '', place: '', by: '', category: 'meeting', art: artUrl('meeting'),
+    lang, title: '', subtitle: '', date: '', time: '', place: '', by: '', category: 'meeting', art: artUrl('meeting', lang),
     name: '', program: '', link: '', items: [], logo: LOGO, logoOnDark: LOGO_ON_DARK, mark: MARK,
   };
 }
 
 export function fromEvent(e: EventItem, lang: Lang, me: Profile | null): CardData {
   return {
-    ...blank(lang), title: e.title, date: e.date, time: e.time, place: e.place, by: e.organiser, category: e.category, art: artUrl(e.category),
+    ...blank(lang), title: e.title, date: e.date, time: e.time, place: e.place, by: e.organiser, category: e.category, art: artUrl(e.category, lang),
     link: eventUrl(e), name: me?.name ?? '', program: me?.program ?? '', photo: me?.photo,
     spots: e.capacity ? { left: Math.max(0, e.capacity - e.goingCount), capacity: e.capacity } : undefined,
   };
@@ -34,11 +34,11 @@ export function programmeItems(events: EventItem[], lang: Lang) {
 
 export function fromClub(c: Club, lang: Lang, me: Profile | null, events: EventItem[]): CardData {
   return {
-    ...blank(lang), title: c.name, subtitle: c.description, category: c.category, art: artUrl(c.category), link: clubUrl(c),
+    ...blank(lang), title: c.name, subtitle: c.description, category: c.category, art: artUrl(c.category, lang), link: clubUrl(c),
     name: me?.name ?? '', program: me?.program ?? '', photo: me?.photo, items: programmeItems(events.filter((e) => e.clubId === c.id), lang), place: 'FST Nouakchott',
   };
 }
 
 export function fromProfile(p: Profile, lang: Lang, stats?: CardData['stats']): CardData {
-  return { ...blank(lang), name: p.name, program: p.program, subtitle: p.bio, photo: p.photo, link: personUrl(p), category: 'social', art: kit('onb-share'), stats };
+  return { ...blank(lang), name: p.name, program: p.program, subtitle: p.bio, photo: p.photo, link: personUrl(p), category: 'social', art: kit('onb-share', lang), stats };
 }

@@ -193,7 +193,7 @@ export function NotificationsPage() {
     <>
       <PageHeader title={t.notif.title} />
       {list.length === 0 ? (
-        <Card className="px-6"><EmptyState img={kit('onb-notify')} title={t.notif.empty} /></Card>
+        <Card className="px-6"><EmptyState img={kit('onb-notify', lang)} title={t.notif.empty} /></Card>
       ) : (
         <Card className="divide-y divide-line overflow-hidden">
           {list.map((n) => (

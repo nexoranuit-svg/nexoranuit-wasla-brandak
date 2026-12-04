@@ -8,7 +8,7 @@ import { Button, cx } from '../components/ui';
 const ART = ['onb-welcome', 'onb-explore', 'onb-share', 'onb-notify'];
 
 export function Welcome() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const auth = useStore((s) => s.auth);
   const [i, setI] = useState(0);
   // skipping returns to the home page; finishing the slides invites a signed-out visitor to create an account
@@ -18,7 +18,7 @@ export function Welcome() {
     <div className="mx-auto flex max-w-lg flex-col items-center text-center">
       <div className="flex w-full justify-end"><Button variant="ghost" size="sm" onClick={() => done(false)}>{t.welcome.skip}</Button></div>
       <div key={i} className="animate-rise">
-        <img src={kit(ART[i])} alt="" className="mx-auto w-full max-w-sm mix-blend-multiply" />
+        <img src={kit(ART[i], lang)} alt="" className="mx-auto w-full max-w-sm mix-blend-multiply" />
         <h1 className="mt-2 font-display text-3xl font-extrabold">{title}</h1>
         <p className="mx-auto mt-3 max-w-sm text-lg text-muted">{text}</p>
       </div>

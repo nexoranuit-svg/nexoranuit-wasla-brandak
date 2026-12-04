@@ -13,7 +13,7 @@ const FEATURE_ART: Record<string, [string, string]> = {
 };
 
 export function Home() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const me = useStore((s) => s.profile);
   const events = useStore((s) => s.events);
   const going = useStore((s) => s.going);
@@ -54,7 +54,7 @@ export function Home() {
         </div>
         <div className={cx('relative mx-auto w-full max-w-[280px] sm:max-w-md', active && 'hidden md:block')}>
           <div className="absolute inset-6 rounded-full bg-teal-l" aria-hidden />
-          <img src={kit('onb-welcome')} alt="" className="relative w-full mix-blend-multiply" />
+          <img src={kit('onb-welcome', lang)} alt="" className="relative w-full mix-blend-multiply" />
           <img src={kit('app-icon')} alt="" className="absolute -bottom-2 left-2 size-20 rounded-[28%] shadow-xl sm:size-28" />
         </div>
       </section>
@@ -100,7 +100,7 @@ export function Home() {
             const [art, to] = FEATURE_ART[f.k];
             return (
               <Link key={f.k} to={to} className="group flex items-center gap-4 rounded-3xl bg-paper p-4 ring-1 ring-line transition hover:-translate-y-1 hover:shadow-xl hover:ring-ink/20 sm:flex-col sm:items-stretch sm:gap-0 sm:p-5">
-                <img src={kit(art)} alt="" className="size-20 shrink-0 mix-blend-multiply transition group-hover:scale-105 sm:mx-auto sm:mb-3 sm:size-36" />
+                <img src={kit(art, lang)} alt="" className="size-20 shrink-0 mix-blend-multiply transition group-hover:scale-105 sm:mx-auto sm:mb-3 sm:size-36" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <h3 className="font-display text-base font-bold sm:text-lg">{f.title}</h3>
                   <p className="mt-1 flex-1 text-sm text-muted">{f.text}</p>

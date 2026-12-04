@@ -133,7 +133,7 @@ export function ProfilePage() {
         <div>
           <h2 className="mb-3 font-display text-2xl font-bold">{t.profile.badges}</h2>
           <Card className="flex items-center gap-4 p-5">
-            <img src={kit('badge')} alt="" className={cx('size-20 transition', !going && 'opacity-35 grayscale')} />
+            <img src={kit('badge', lang)} alt="" className={cx('size-20 transition', !going && 'opacity-35 grayscale')} />
             <div><b className="font-display text-lg">{t.profile.firstStep}</b><p className="text-sm text-muted">{going ? t.profile.firstStepText : t.profile.firstStepLocked}</p></div>
           </Card>
         </div>

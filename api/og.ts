@@ -1,6 +1,6 @@
 // Link-preview image (1200×630) for shared events, clubs and profiles, in the Wasla × Brandak style.
 import { ImageResponse } from '@vercel/og';
-import { homePreview, loadPreview } from './_payload.js';
+import { homePreview, loadPreview, ogArt } from './_payload.js';
 
 type Node = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({ type, props: { style, children, ...extra } });
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         h('div', { display: 'flex', marginTop: 'auto', fontSize: 28, color: '#55636F', fontWeight: 500 }, clip(v.line, 42)),
       ]),
       h('div', { display: 'flex', width: 400, height: 470, background: '#FFFFFF', borderRadius: 48, alignItems: 'center', justifyContent: 'center' }, [
-        h('img', { width: 360, height: 360 }, undefined, { src: `${origin}/og/${v.art}.png` }),
+        h('img', { width: 360, height: 360 }, undefined, { src: `${origin}/og/${ogArt(v)}.png` }),
       ]),
     ]),
     h('div', { display: 'flex', height: 48, background: '#0E7C7B', alignItems: 'center', paddingLeft: 70, color: '#FFFDF9', fontSize: 20, fontWeight: 700 },

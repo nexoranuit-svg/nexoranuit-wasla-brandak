@@ -49,7 +49,7 @@ export function EventCard({ e }: { e: EventItem }) {
   return (
     <Link to={`/events/${e.id}`} className={cx('group flex gap-4 rounded-3xl bg-paper p-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-ink/20 sm:p-4', past && 'opacity-70')}>
       <div className="relative shrink-0">
-        <div className="size-24 rounded-2xl bg-teal-l p-1 sm:size-28"><img src={artUrl(e.category)} alt="" className="size-full object-contain mix-blend-multiply" /></div>
+        <div className="size-24 rounded-2xl bg-teal-l p-1 sm:size-28"><img src={artUrl(e.category, lang)} alt="" className="size-full object-contain mix-blend-multiply" /></div>
         <div className="absolute -bottom-2 -right-2 rounded-xl bg-ink px-2 py-1 text-center leading-none text-paper shadow">
           <b className="block font-display text-lg">{day}</b><span className="text-[10px] uppercase tracking-wide">{month}</span>
         </div>
@@ -223,17 +223,17 @@ function EventFacts({ e }: { e: EventItem }) {
 }
 
 function EventHero({ e, children }: { e: EventItem; children?: ReactNode }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     <Card className="overflow-hidden">
       <div className="grid gap-0 md:grid-cols-[1.4fr_1fr]">
         <div className="p-6 sm:p-8">
-          <div className="mb-3 flex flex-wrap items-start gap-2"><Pill tone="ink">{t.cat[e.category]}</Pill>{e.shared && <Pill tone="saffron">{t.common.shared}</Pill>}<span className="-mt-3 ml-auto rounded-2xl bg-teal-l p-1 md:hidden"><img src={artUrl(e.category)} alt="" className="size-16 mix-blend-multiply" /></span></div>
+          <div className="mb-3 flex flex-wrap items-start gap-2"><Pill tone="ink">{t.cat[e.category]}</Pill>{e.shared && <Pill tone="saffron">{t.common.shared}</Pill>}<span className="-mt-3 ml-auto rounded-2xl bg-teal-l p-1 md:hidden"><img src={artUrl(e.category, lang)} alt="" className="size-16 mix-blend-multiply" /></span></div>
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{e.title}</h1>
           <div className="mt-6"><EventFacts e={e} /></div>
           {children}
         </div>
-        <div className="hidden items-center justify-center bg-teal-l p-6 md:flex"><img src={artUrl(e.category)} alt="" className="w-full max-w-72 mix-blend-multiply" /></div>
+        <div className="hidden items-center justify-center bg-teal-l p-6 md:flex"><img src={artUrl(e.category, lang)} alt="" className="w-full max-w-72 mix-blend-multiply" /></div>
       </div>
     </Card>
   );
@@ -324,7 +324,7 @@ export function EventDetail({ id }: { id: string }) {
       {(e.description || club) && (
         <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
           {e.description && <Card className="p-6"><h2 className="mb-2 font-display text-lg font-bold">{t.event.about}</h2><p className="whitespace-pre-line text-ink/85">{e.description}</p></Card>}
-          {club && <Link to={`/clubs/${club.id}`} className="flex items-center gap-4 rounded-3xl bg-paper p-5 ring-1 ring-line hover:ring-ink/25"><img src={artUrl(club.category)} alt="" className="size-16 mix-blend-multiply" /><div><p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.event.by}</p><b className="font-display text-lg">{club.name}</b></div></Link>}
+          {club && <Link to={`/clubs/${club.id}`} className="flex items-center gap-4 rounded-3xl bg-paper p-5 ring-1 ring-line hover:ring-ink/25"><img src={artUrl(club.category, lang)} alt="" className="size-16 mix-blend-multiply" /><div><p className="text-xs font-semibold uppercase tracking-wide text-muted">{t.event.by}</p><b className="font-display text-lg">{club.name}</b></div></Link>}
         </section>
       )}
 
@@ -374,7 +374,7 @@ export function EventGoing({ id }: { id: string }) {
         </Card>
         {first && (
           <Card className="flex items-center gap-4 p-5">
-            <img src={kit('badge')} alt="" className="size-20" />
+            <img src={kit('badge', lang)} alt="" className="size-20" />
             <div><b className="font-display text-lg">{t.confirm.badge}</b><p className="text-muted">{t.confirm.badgeText}</p></div>
           </Card>
         )}

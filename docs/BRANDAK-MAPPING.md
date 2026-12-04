@@ -7,6 +7,10 @@ Two kinds of use, kept apart on purpose:
 
 - **Imported**: the exported Brandak file is shipped in the app (`public/kit/*.webp`, converted by `convert.py`).
   Six imported files are no longer shown anywhere; they are listed as such below.
+  Six imported designs have French words drawn in them (#1, #4, #5, #20, #21, #57). Each also has an English
+  version, `<name>-en`, made by `localise.py`: only the label is redrawn in English, in the same font, size,
+  colour and place, and the rest of the design is untouched. The English interface, English cards and English
+  link previews use the `-en` file; French ones use the original.
 - **Adapted**: the layout of a Brandak design is redrawn in code (`src/cards/templates.ts`) so it can be filled
   with live data and exported. No Brandak file is shipped for these, and they are not pixel copies.
 
@@ -17,12 +21,12 @@ edge correlation, and `share-post` (#98) and `app-icon` (#36) by eye.
 
 | Pack no. | File (`public/kit/`) | Where it is used in Wasla |
 |---|---|---|
-| 1 | `onb-welcome` | Onboarding slide 1 (shown once to first-time, signed-out visitors who open the home page); home hero; sign-in/sign-up pages; end of the guided tour |
+| 1 | `onb-welcome` (+ `-en`: "New post", "All done") | Onboarding slide 1 (shown once to first-time, signed-out visitors who open the home page); home hero; sign-in/sign-up pages; end of the guided tour |
 | 2 | `onb-explore` | Onboarding slide 2; "Explore events" feature tile |
-| 4 | `onb-share` | Onboarding slide 3; "no clubs" empty state; illustration of "social" events and of the student card (in exports and link previews) |
-| 5 | `onb-notify` | Onboarding slide 4; "no notifications" empty state; illustration of "announcement" events (in exports and link previews) |
-| 20 | `help` | Help centre header |
-| 21 | `tip` | Help centre tip |
+| 4 | `onb-share` (+ `-en`: "+3 friends") | Onboarding slide 3; "no clubs" empty state; illustration of "social" events and of the student card (in exports and link previews) |
+| 5 | `onb-notify` (+ `-en`: reminder and message labels) | Onboarding slide 4; "no notifications" empty state; illustration of "announcement" events (in exports and link previews) |
+| 20 | `help` (+ `-en`: "Reply in 2 min") | Help centre header; reset-password page |
+| 21 | `tip` (+ `-en`: "Top tip") | Help centre tip |
 | 24 | `faq` | Help centre side card |
 | 27 | `empty-messages` | Empty inbox, messages feature tile |
 | 28 | `empty-search` | No search results |
@@ -37,7 +41,7 @@ edge correlation, and `share-post` (#98) and `app-icon` (#36) by eye.
 | 46 | `art-planning` | "Meeting" events, empty upcoming list, illustration of the site's own link preview (`api/og.ts`, `?k=home`) |
 | 47 | `art-ideas` | "Workshop" events |
 | 54 | `icon-sheet` → `ico-1…16` | Tab bar, header and action icons |
-| 57 | `badge` | First-registration badge |
+| 57 | `badge` (+ `-en`: "First step") | First-registration badge |
 | 59 | `og-home` | **Not shown.** The exported file carries the logo with its Arabic wordmark and French-only text, so the site's link preview is now drawn by `api/og.ts` (`?k=home`) with the same #59–63 layout, the English logo and illustration #46 |
 | 66 | `qr-card` | **Not shown.** The exported file carries the Arabic wordmark and its QR code opens brandak.app. The organiser's scan hint uses the camera icon from #54; the #66 layout lives on as the `qr` template (below), whose QR opens the student's profile |
 | 98 | `share-post` | **Not shown** (kept in the kit) |

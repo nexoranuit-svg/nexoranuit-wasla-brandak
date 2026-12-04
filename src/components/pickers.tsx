@@ -5,7 +5,7 @@ import { photoFromFile } from '../cards/render';
 import { Button, cx, toast } from './ui';
 
 export function CategoryPicker({ value, onChange, label }: { value: Category; onChange: (c: Category) => void; label: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   return (
     <fieldset>
       <legend className="mb-1.5 text-sm font-semibold text-ink">{label}</legend>
@@ -13,7 +13,7 @@ export function CategoryPicker({ value, onChange, label }: { value: Category; on
         {CATEGORIES.map((c) => (
           <button type="button" key={c} onClick={() => onChange(c)} aria-pressed={value === c}
             className={cx('flex flex-col items-center gap-1 rounded-2xl bg-white p-2 text-center text-xs font-semibold ring-1 ring-inset transition', value === c ? 'text-teal-d ring-2 ring-teal' : 'text-ink/80 ring-line hover:ring-ink/25')}>
-            <img src={kit(ART[c])} alt="" className="aspect-square w-full max-w-16 mix-blend-multiply" />
+            <img src={kit(ART[c], lang)} alt="" className="aspect-square w-full max-w-16 mix-blend-multiply" />
             {t.cat[c]}
           </button>
         ))}

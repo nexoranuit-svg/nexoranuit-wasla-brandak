@@ -31,15 +31,15 @@ export function demoCards(lang: Lang, s: DemoState) {
   const student = { name: D.studentName, program: D.studentProgram };
   const base: CardData = { ...blank(lang), demo: true };
   const event: CardData = {
-    ...base, ...student, title: D.eventTitle, date, time, place: D.eventPlace, by: D.eventBy, category: 'workshop', art: artUrl('workshop'),
+    ...base, ...student, title: D.eventTitle, date, time, place: D.eventPlace, by: D.eventBy, category: 'workshop', art: artUrl('workshop', lang),
     link: demoUrl(), spots: { left: 7, capacity: 40 },
   };
   const ticket: CardData = { ...event, ticket: { code: DEMO_CODE, url: demoCheckUrl(), checkedInAt: s.checkedInAt } };
   const club: CardData = {
-    ...base, ...student, title: D.clubName, subtitle: D.clubDesc, category: 'workshop', art: artUrl('workshop'), link: demoUrl(), place: 'FST Nouakchott',
+    ...base, ...student, title: D.clubName, subtitle: D.clubDesc, category: 'workshop', art: artUrl('workshop', lang), link: demoUrl(), place: 'FST Nouakchott',
     items: D.programme.map(([label, days]) => ({ label, when: [fmtDate(dayFromNow(12 + days), lang), fmtTime(time, lang)].join(' · ') })),
   };
-  const profile: CardData = { ...base, ...student, subtitle: D.studentBio, link: demoUrl(), category: 'social', art: kit('onb-share'), stats: { events: 3, clubs: 2, classmates: 14 } };
+  const profile: CardData = { ...base, ...student, subtitle: D.studentBio, link: demoUrl(), category: 'social', art: kit('onb-share', lang), stats: { events: 3, clubs: 2, classmates: 14 } };
   return { event, ticket, club, profile, date, time };
 }
 
