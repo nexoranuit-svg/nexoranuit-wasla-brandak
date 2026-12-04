@@ -20,6 +20,19 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Wasla — Your campus, connected" />
     <meta name="twitter:image" content="https://wasla-brandak.vercel.app/api/og?k=home&amp;l=en&amp;v=1" />
+    <script>
+      /* Opened as a file and nothing drew: most likely the source index.html (it needs Vite). Say what to open instead of a blank page. */
+      if (location.protocol === 'file:') setTimeout(function () {
+        var root = document.getElementById('root');
+        if (!root || root.childElementCount) return;
+        root.innerHTML = '<div style="max-width:640px;margin:12vh auto;padding:32px;font:16px/1.55 system-ui,sans-serif;color:#10233a;background:#fffdf9;border:1px solid #e3d9c8;border-radius:24px">' +
+          '<h1 style="margin:0 0 12px;font-size:24px">Wasla ne peut pas s\u2019ouvrir depuis ce fichier</h1>' +
+          '<p>Ce <b>index.html</b> est celui du <b>code source</b> : il doit d\u2019abord \u00eatre compil\u00e9.</p>' +
+          '<ul><li><b>Sans rien installer</b> : ouvrez <b>index.html</b> dans le dossier <b>Wasla-portable</b> (version pr\u00eate \u00e0 ouvrir), ou cr\u00e9ez-le avec <code>npm run build:portable</code>.</li>' +
+          '<li><b>Pour d\u00e9velopper</b> : dans ce dossier, <code>npm install</code> puis <code>npm run dev</code>, et ouvrez l\u2019adresse affich\u00e9e.</li></ul>' +
+          '<p style="color:#44546a;font-size:14px">This is the source index.html: open Wasla-portable/index.html, or run npm install then npm run dev.</p></div>';
+      }, 2000);
+    </script>
   </head>
   <body>
     <div id="root"></div>

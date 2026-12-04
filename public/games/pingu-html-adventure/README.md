@@ -55,6 +55,8 @@ Le défi demande un jeu **jouable directement sur la page du défi principal**. 
 
 **Sans iframe.** `pingu-embed.js` ajoute les éléments HTML du jeu (`<div>`, `<p>`, `<ul>`, `<form>`, `<fieldset>`, `<button>`…) au DOM de la page hôte, dans un *shadow root* posé sur un élément de la page. Ce sont donc de vrais éléments de la page principale qui forment le monde du jeu. Le shadow root isole les styles dans les deux sens : le CSS du site ne déforme pas les plateformes (la physique lit leur taille réelle), et le CSS du jeu ne touche pas le site. Les fichiers du jeu sont chargés depuis son dossier, sans copie. Le jeu passe par `PG.host` (`js/host.js`) au lieu de `document` : le même code tourne seul ou intégré.
 
+Fonctionne en http(s) comme en `file://` (page ouverte par un double-clic) : en `file://`, où `fetch()` est interdit, `pingu-embed.js` lit le HTML et le CSS du jeu dans `pingu-files.js`. Après une modification de `index.html` ou de `css/`, relancer `node outils/empaqueter.mjs`.
+
 **Mode 1 — le jeu dans un élément de la page** (une section dédiée) :
 
 ```html
@@ -343,6 +345,8 @@ css/screens.css     menu, pause, game over, victoire, transitions
 css/ui.css          sélection des niveaux, paramètres, fin de niveau, succès, responsive
 css/i18n.css        sélecteur de langue, police arabe, adaptations RTL
 pingu-embed.js      intégration dans la page du défi principal, sans iframe (shadow root) : section, lanceur flottant ou API
+pingu-files.js      index.html + CSS du jeu dans un seul script, pour l'intégration en file:// (généré)
+outils/empaqueter.mjs   régénère pingu-files.js : node outils/empaqueter.mjs (après toute modification de index.html ou css/)
 exemple-page-principale.html   exemple d'intégration (mode dans la page, ou ?lanceur)
 css/redesign.css    refonte v2 : menu, À propos, paramètres en cartes, modales, thèmes clair/sombre
                     (styles isolés : préfixe .pg2- et html[data-ui], le monde du jeu n'est pas touché)

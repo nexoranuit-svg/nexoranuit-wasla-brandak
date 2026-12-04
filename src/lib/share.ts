@@ -36,7 +36,9 @@ export const decodeEvent = (s: string) => decode<EventPayload>(s, (o) => str(o.n
 export const decodeClub = (s: string) => decode<ClubPayload>(s, (o) => str(o.n) && !!o.n && str(o.x) && isCategory(o.c) && str(o.m));
 export const decodePerson = (s: string) => decode<PersonPayload>(s, (o) => str(o.n) && !!o.n && str(o.g) && str(o.b) && str(o.m));
 
-export const origin = () => window.location.origin;
+/** The site's address. Opened as a file (portable build), links and emails point to the live site. */
+export const LIVE_SITE = 'https://wasla-brandak.vercel.app';
+export const origin = () => (window.location.protocol === 'file:' ? LIVE_SITE : window.location.origin);
 /** Short links (/e/:id, /c/:id, /u/:id) get their own link preview image from the server. */
 export const eventUrl = (e: EventItem) => `${origin()}/e/${e.shared ? encodeEvent(e) : e.id}`;
 export const clubUrl = (c: Club) => `${origin()}/c/${c.shared ? encodeClub(c) : c.id}`;

@@ -29,7 +29,7 @@
    Options du <script> : data-inline, data-lang, data-theme ("auto" | "light" | "dark"),
    data-position ("left"), data-label, data-manual (API seule),
    data-mode="iframe" (ancienne intégration en iframe).
-   Le jeu demande un serveur http(s) (le mode iframe marche aussi en file://).
+   Marche sur un serveur http(s) et aussi en ouvrant la page comme fichier (file://) : voir pingu-files.js.
    ========================================================== */
 (function () {
   'use strict';
@@ -77,9 +77,22 @@
   /* ============ montage sans iframe (une seule instance par page) ============ */
   var inst = null;   // { stage, shadow, ready, visible, opts }
 
-  function fetchText(url) {
-    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
-      if (!r.ok) throw new Error('[Pingu] ' + url + ' : HTTP ' + r.status);
+  /* Ouvert comme fichier (file://, sans serveur), le navigateur refuse fetch() : le jeu lit alors
+     index.html et ses CSS dans pingu-files.js, un script ordinaire généré par outils/empaqueter.mjs. */
+  var packed = null;
+  function gameFile(rel) {
+    if (location.protocol === 'file:') {
+      packed = packed || loadScript(BASE + 'pingu-files.js').then(function () {
+        if (!window.PinguFiles) throw new Error('[Pingu] pingu-files.js est vide');
+        return window.PinguFiles;
+      });
+      return packed.then(function (files) {
+        if (typeof files[rel] !== 'string') throw new Error('[Pingu] ' + rel + ' absent de pingu-files.js (relancer outils/empaqueter.mjs)');
+        return files[rel];
+      });
+    }
+    return fetch(BASE + rel, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error('[Pingu] ' + rel + ' : HTTP ' + r.status);
       return r.text();
     });
   }
@@ -99,11 +112,11 @@
     var shadow = stage.attachShadow({ mode: 'open' });
     shadow.innerHTML = '<style>' + HOST_CSS + '</style><div class="pg-loading" role="status">' + tr().loading + '</div>';
     var state = { stage: stage, shadow: shadow, visible: true, opts: o };
-    state.ready = fetchText(BASE + 'index.html').then(function (html) {
+    state.ready = gameFile('index.html').then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var links = [].slice.call(doc.querySelectorAll('link[rel="stylesheet"]')).map(function (l) { return l.getAttribute('href'); });
       var srcs = [].slice.call(doc.querySelectorAll('script[src]')).map(function (s) { return s.getAttribute('src'); });
-      return Promise.all(links.map(function (h) { return fetchText(BASE + h); })).then(function (sheets) {
+      return Promise.all(links.map(function (h) { return gameFile(h); })).then(function (sheets) {
         // enveloppes = <html> et <body> du jeu
         var htmlEl = document.createElement('div');
         var bodyEl = document.createElement('div');

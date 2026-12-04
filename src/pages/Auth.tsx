@@ -3,11 +3,12 @@ import { kit, LOGO } from '../lib/assets';
 import { fill, useT } from '../lib/i18n';
 import { Link, navigate, query } from '../lib/router';
 import { useStore } from '../lib/store';
+import { origin } from '../lib/share';
 import { sb } from '../lib/supabase';
 import { Button, Card, errText, Field, Input, toast } from '../components/ui';
 
 const safeNext = () => { const n = query('next'); return n && n.startsWith('/') && !n.startsWith('//') ? n : '/'; };
-const site = () => window.location.origin;
+const site = () => origin();
 
 function AuthShell({ title, lead, art = 'onb-welcome', children, foot }: { title: string; lead?: string; art?: string; children: ReactNode; foot?: ReactNode }) {
   return (

@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, t
 import { Link } from '../lib/router';
 import { ico } from '../lib/assets';
 import { getState } from '../lib/store';
-import { navigate as go } from '../lib/router';
+import { currentPath, navigate as go } from '../lib/router';
 import { errCode } from '../lib/supabase';
 import type { Dict } from '../lib/i18n';
 
@@ -119,7 +119,7 @@ export function Avatar({ name, photo, className }: { name: string; photo?: strin
 /* ---------- account helpers ---------- */
 
 /** Sends visitors to sign in (and back here afterwards). Returns true when signed in. */
-export function requireAuth(next = location.pathname + location.search) {
+export function requireAuth(next = currentPath()) {
   if (getState().auth === 'in') return true;
   go('/signin?next=' + encodeURIComponent(next));
   return false;

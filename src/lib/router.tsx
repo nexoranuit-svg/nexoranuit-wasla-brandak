@@ -1,19 +1,42 @@
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 
 const EVT = 'wasla:navigate';
+
+/**
+ * Opened as a file (the portable build, index.html double-clicked): the address is
+ * file:///…/index.html, so routes live in the hash instead (index.html#/pingu).
+ * Served over http(s) nothing changes: routes are real paths (/pingu).
+ */
+export const HASH_ROUTES = window.location.protocol === 'file:';
+
+/** Current route, path + query, e.g. "/studio?t=poster". */
+export function currentPath() {
+  if (!HASH_ROUTES) return window.location.pathname + window.location.search;
+  const h = window.location.hash.replace(/^#/, '');
+  return h.startsWith('/') ? h : '/';
+}
+/** The href to put in a link to a route. */
+export const routeHref = (to: string) => (HASH_ROUTES ? `#${to}` : to);
+
 const subscribe = (l: () => void) => {
   window.addEventListener('popstate', l);
+  window.addEventListener('hashchange', l);
   window.addEventListener(EVT, l);
-  return () => { window.removeEventListener('popstate', l); window.removeEventListener(EVT, l); };
+  return () => { window.removeEventListener('popstate', l); window.removeEventListener('hashchange', l); window.removeEventListener(EVT, l); };
 };
 
 export function usePath() {
-  return useSyncExternalStore(subscribe, () => window.location.pathname + window.location.search);
+  return useSyncExternalStore(subscribe, currentPath);
+}
+
+/** Changes the address without a navigation (no re-render, no scroll). */
+export function replacePath(to: string) {
+  history.replaceState(null, '', routeHref(to));
 }
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
-  if (to === window.location.pathname + window.location.search) return;
-  if (opts.replace) history.replaceState(null, '', to); else history.pushState(null, '', to);
+  if (to === currentPath()) return;
+  if (opts.replace) history.replaceState(null, '', routeHref(to)); else history.pushState(null, '', routeHref(to));
   window.dispatchEvent(new Event(EVT));
   window.scrollTo({ top: 0 });
 }
@@ -38,13 +61,13 @@ export function match(pattern: string, path: string): Record<string, string> | n
 }
 
 export function query(name: string) {
-  return new URLSearchParams(window.location.search).get(name);
+  return new URLSearchParams(currentPath().split('?')[1] ?? '').get(name);
 }
 
 export function Link({ to, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) {
   return (
     <a
-      href={to}
+      href={routeHref(to)}
       onClick={(e: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(e);
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

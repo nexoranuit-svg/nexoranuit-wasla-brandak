@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { artUrl } from '../lib/assets';
 import { useT } from '../lib/i18n';
-import { query } from '../lib/router';
+import { query, replacePath } from '../lib/router';
 import { getState, useStore } from '../lib/store';
 import { blank, fromClub, fromEvent, fromProfile } from '../cards/data';
 import { SIZES, type CardData, type TemplateId } from '../cards/templates';
@@ -71,7 +71,7 @@ export function StudioPage() {
   }, []);
 
   useEffect(() => { setD(sourceData(src, lang)); setCustomArt(false); }, [src, lang]);
-  useEffect(() => { history.replaceState(null, '', `/studio?t=${tpl}${src ? `&src=${src}` : ''}`); }, [tpl, src]);
+  useEffect(() => { replacePath(`/studio?t=${tpl}${src ? `&src=${src}` : ''}`); }, [tpl, src]);
 
   const pickTpl = (id: TemplateId) => {
     setTpl(id);

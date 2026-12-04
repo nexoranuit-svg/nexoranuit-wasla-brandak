@@ -103,7 +103,15 @@ Architecture, API, update procedure and challenge compliance: [`docs/PINGU-INTEG
 npm install
 npm run dev
 npm run build   # type-check + production build
+npm run build:portable   # dist-portable/: a copy that opens with a double-click (file://)
 ```
+
+The `index.html` at the root of the source is not the site: it loads `src/main.tsx`, which only Vite can
+serve. Opened directly in a browser it shows a short message saying so. To open Wasla without a server
+(a USB stick, a laptop without Node), run `npm run build:portable` and open `dist-portable/index.html`:
+the code is turned into a classic script, pages use `index.html#/...` addresses, and the game reads its
+files from `pingu-files.js` instead of downloading them. Data still comes from Supabase, so an internet
+connection is needed for events, clubs and accounts. The normal build (`npm run build`, Vercel) is unchanged.
 
 React 18 + TypeScript + Vite 5, styled with Tailwind CSS 4. Fonts (Sora, Inter) are self-hosted and embedded in exported SVG/PNG files.
 

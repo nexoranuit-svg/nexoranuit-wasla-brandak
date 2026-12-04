@@ -105,12 +105,23 @@ Le projet du jeu reste la source. Pour livrer une nouvelle version dans Wasla :
 GAME=../pingu-html-adventure   # dossier du projet du jeu
 DEST=public/games/pingu-html-adventure
 rm -rf "$DEST" && mkdir -p "$DEST"
-cp -r "$GAME/index.html" "$GAME/pingu-embed.js" "$GAME/README.md" "$GAME/css" "$GAME/js" "$DEST/"
+node "$GAME/outils/empaqueter.mjs" "$GAME"   # régénère pingu-files.js (version file:// du jeu)
+cp -r "$GAME/index.html" "$GAME/pingu-embed.js" "$GAME/pingu-files.js" "$GAME/README.md" "$GAME/css" "$GAME/js" "$DEST/"
 npm run build
 ```
 
 On ne copie que ce qui sert à jouer (pas les captures d'écran, ni l'archive, ni la page d'exemple).
 Aucun fichier de Wasla n'est à modifier, tant que l'API ci-dessus ne change pas.
+
+### Version portable (sans serveur)
+
+`npm run build:portable` crée `dist-portable/`, qui s'ouvre par un double-clic sur `index.html` (`file://`).
+Chrome interdit en `file://` les scripts `type="module"` et `fetch()` : le script de construction
+(`scripts/build-portable.mjs`) transforme le code de Wasla en script ordinaire, le routeur utilise alors des
+adresses `index.html#/pingu`, et `pingu-embed.js` lit le HTML et le CSS du jeu dans `pingu-files.js`
+(un seul fichier, généré par `outils/empaqueter.mjs` dans le projet du jeu). Le montage reste le même :
+shadow root, aucune iframe. En http(s), rien ne change. Testé : toutes les pages, `/pingu`, les 10 niveaux
+dans les trois langues, ordinateur et iPhone 13, sans erreur.
 
 ## 6. Tests réalisés
 
