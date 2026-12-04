@@ -9,7 +9,7 @@ export const CAT_LABEL: Record<Lang, Record<Cat, string>> = {
   fr: { workshop: 'Atelier', meeting: 'Réunion', visit: 'Visite & sortie', competition: 'Compétition', social: 'Rencontre', announcement: 'Annonce' },
 };
 
-export interface Preview { kind: Kind; lang: Lang; title: string; line: string; description: string; label: string; art: string }
+export interface Preview { kind: Kind | 'home'; lang: Lang; title: string; line: string; description: string; label: string; art: string }
 
 const s = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
 
@@ -56,6 +56,13 @@ async function rest(path: string, init?: RequestInit) {
 }
 
 /** Reads a shared item: from the database for id links, from the URL for older links. */
+/** The site's own link preview (home page, guided tour, ticket pages): English Wasla logo + pack illustration #46 (no baked-in text). */
+export function homePreview(lang: Lang): Preview {
+  return lang === 'fr'
+    ? { kind: 'home', lang, title: 'Ta vie de campus, dans une seule appli.', line: 'Événements · Clubs · Camarades', description: '', label: 'FST Nouakchott', art: 'art-planning' }
+    : { kind: 'home', lang, title: 'Your campus life, in one app.', line: 'Events · Clubs · Classmates', description: '', label: 'FST Nouakchott', art: 'art-planning' };
+}
+
 export async function loadPreview(kind: string | null, p: string | null, acceptLanguage: string | null): Promise<Preview | null> {
   if (!p || !UUID.test(p)) return readPayload(kind, p);
   const lang: Lang = (acceptLanguage ?? '').toLowerCase().startsWith('en') ? 'en' : 'fr';

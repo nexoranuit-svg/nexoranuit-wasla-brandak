@@ -256,7 +256,7 @@ function Attendees({ id, count }: { id: string; count: number }) {
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><h2 className="font-display text-lg font-bold">{t.event.attendees}</h2>
         <span className="text-sm font-semibold text-teal-d">{fill(t.events.goingCount, { n: count })}{list && list.length > 0 ? ` · ${fill(t.ticket.checkedCount, { n: inCount })}` : ''}</span></div>
       <p className="text-xs text-muted">{t.event.organiserOnly}</p>
-      <p className="mb-4 mt-2 flex items-start gap-2 rounded-2xl bg-sand px-3 py-2.5 text-sm text-ink/80"><img src={kit('qr-card')} alt="" className="size-9 shrink-0 mix-blend-multiply" />{t.ticket.scanHint}</p>
+      <p className="mb-4 mt-2 flex items-start gap-2 rounded-2xl bg-sand px-3 py-2.5 text-sm text-ink/80"><Icon n={ICON.camera} className="size-9 shrink-0" />{t.ticket.scanHint}</p>
       {!list ? <Loading label={t.common.loading} /> : list.length === 0 ? <p className="text-muted">{t.event.noAttendees}</p> : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {list.map((a) => (

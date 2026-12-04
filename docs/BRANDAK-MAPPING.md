@@ -6,6 +6,7 @@ from the Wasla logo in Wasla colours (teal `#0E7C7B`, saffron `#F2A541`, ink `#1
 Two kinds of use, kept apart on purpose:
 
 - **Imported**: the exported Brandak file is shipped in the app (`public/kit/*.webp`, converted by `convert.py`).
+  Six imported files are no longer shown anywhere; they are listed as such below.
 - **Adapted**: the layout of a Brandak design is redrawn in code (`src/cards/templates.ts`) so it can be filled
   with live data and exported. No Brandak file is shipped for these, and they are not pixel copies.
 
@@ -16,10 +17,10 @@ edge correlation, and `share-post` (#98) and `app-icon` (#36) by eye.
 
 | Pack no. | File (`public/kit/`) | Where it is used in Wasla |
 |---|---|---|
-| 1 | `onb-welcome` | Welcome flow, home hero, end of the guided tour |
-| 2 | `onb-explore` | Welcome flow, "Explore events" feature tile |
-| 4 | `onb-share` | Welcome flow, clubs feature tile, illustration of "social" events, student card art |
-| 5 | `onb-notify` | Welcome flow, illustration of "announcement" events |
+| 1 | `onb-welcome` | Onboarding slide 1 (shown once to first-time, signed-out visitors who open the home page); home hero; sign-in/sign-up pages; end of the guided tour |
+| 2 | `onb-explore` | Onboarding slide 2; "Explore events" feature tile |
+| 4 | `onb-share` | Onboarding slide 3; "no clubs" empty state; illustration of "social" events and of the student card (in exports and link previews) |
+| 5 | `onb-notify` | Onboarding slide 4; "no notifications" empty state; illustration of "announcement" events (in exports and link previews) |
 | 20 | `help` | Help centre header |
 | 21 | `tip` | Help centre tip |
 | 24 | `faq` | Help centre side card |
@@ -33,16 +34,16 @@ edge correlation, and `share-post` (#98) and `app-icon` (#36) by eye.
 | 37 | `favicon` | Browser tab |
 | 40 | `trophy` | "Competition" events, club joined, locked certificate |
 | 45 | `art-places` | "Visit" events |
-| 46 | `art-planning` | "Meeting" events, empty upcoming list |
+| 46 | `art-planning` | "Meeting" events, empty upcoming list, illustration of the site's own link preview (`api/og.ts`, `?k=home`) |
 | 47 | `art-ideas` | "Workshop" events |
 | 54 | `icon-sheet` → `ico-1…16` | Tab bar, header and action icons |
 | 57 | `badge` | First-registration badge |
-| 59 | `og-home` | Link preview of the site; fallback of `api/og` |
-| 66 | `qr-card` | Organiser's attendee list (scan hint) |
-| 98 | `share-post` | Kept in the kit, not shown in the current UI |
-| 152 | `attend-frame` | Kept in the kit; the "I'll be there" card is redrawn in code (below) |
-| 161 | `agenda` | Kept in the kit; the programme card is redrawn in code (below) |
-| 177 | `countdown` | Kept in the kit; the countdown card is redrawn in code (below) |
+| 59 | `og-home` | **Not shown.** The exported file carries the logo with its Arabic wordmark and French-only text, so the site's link preview is now drawn by `api/og.ts` (`?k=home`) with the same #59–63 layout, the English logo and illustration #46 |
+| 66 | `qr-card` | **Not shown.** The exported file carries the Arabic wordmark and its QR code opens brandak.app. The organiser's scan hint uses the camera icon from #54; the #66 layout lives on as the `qr` template (below), whose QR opens the student's profile |
+| 98 | `share-post` | **Not shown** (kept in the kit) |
+| 152 | `attend-frame` | **Not shown** (kept in the kit); the "I'll be there" card is redrawn in code (below) |
+| 161 | `agenda` | **Not shown** (kept in the kit); the programme card is redrawn in code (below) |
+| 177 | `countdown` | **Not shown** (kept in the kit); the countdown card is redrawn in code (below) |
 
 ## 2. Designs adapted as live templates
 
@@ -59,7 +60,7 @@ Previews, downloads and shared files use the same `renderCard()` output.
 | Countdown "3 jours restants" (177) | `countdown` | Days left, computed from the event date |
 | Programme (160–164; layout closest to 161) | `programme`: club programme | The club's upcoming events |
 | Printable QR card (66) | `qr`: "Scan to add me" | QR to the student's profile |
-| Link previews (59–63) | `og` (in app) and `api/og.ts` (server) | Event, club or profile; the image URL carries a content hash, so an edit gives a new preview |
+| Link previews (59–63) | `og` (in app) and `api/og.ts` (server) | Event, club or profile; the image URL carries a content hash, so an edit gives a new preview. The site's own preview (`/api/og?k=home`) uses the same layout with the app's tagline |
 | Pack posters / social posts / stories (general style) | `poster`, `post`, `story`, `invite`, `member` | Event or club, with a QR code to it |
 
 Not adapted: designs that need data Wasla does not have, and designs that only promote the original
@@ -74,5 +75,7 @@ browser (`src/lib/demo.ts`): nothing is read from or written to Supabase. Every 
 
 ## 4. Brand
 
-The logo is used without its Arabic wordmark (`public/brand/*-en.png`), because the interface is in English and
-French only.
+Everything the app displays or generates uses the logo without its Arabic wordmark (`public/brand/*-en.png`,
+`public/og/logo*.png`), because the interface is in English and French only. The pack images that were exported
+with the Arabic wordmark (#59, #66, #98, #152, #161, #177) are kept in `public/kit/` but are not displayed or
+used as link previews.
