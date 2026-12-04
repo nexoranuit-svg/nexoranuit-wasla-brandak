@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { kit } from '../lib/assets';
 import { fill, useT } from '../lib/i18n';
 import { fmtDate, fmtTime } from '../lib/format';
@@ -91,27 +91,39 @@ export function TicketPage({ code }: { code: string }) {
     );
   }
 
-  const ev = r.event!;
-  const d = ev.startsAt ? new Date(ev.startsAt) : null;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const date = d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '';
-  const time = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
   const toggle = async (on: boolean) => {
     setBusy(true);
     try { await setCheckIn(code, on); toast(on ? t.ticket.done : t.ticket.undone); load(); }
     catch (e) { toast(errText(t, e)); }
     setBusy(false);
   };
+  return <TicketCheckView r={r} busy={busy} onToggle={toggle}
+    signInHref={auth === 'out' ? `/signin?next=${encodeURIComponent(`/t/${code}`)}` : undefined} eventHref={`/events/${r.event!.id}`} />;
+}
+
+/** The verification card itself: shared by the real ticket page and the guided demo. */
+export function TicketCheckView({ r, busy, onToggle, signInHref, eventHref, note }: {
+  r: TicketCheck; busy?: boolean; onToggle?: (on: boolean) => void; signInHref?: string; eventHref?: string; note?: ReactNode;
+}) {
+  const { t, lang } = useT();
+  const ev = r.event!;
+  const d = ev.startsAt ? new Date(ev.startsAt) : null;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '';
+  const time = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
   const checkedTime = r.checkedInAt ? new Date(r.checkedInAt).toLocaleTimeString(lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
+  // visitors are only told the ticket is valid; check-in state is for the organiser and the holder
+  const status = r.role === 'public' ? t.ticket.registered : r.checkedIn ? (checkedTime ? fill(t.ticket.checkedInAt, { time: checkedTime }) : t.ticket.checkedIn) : t.ticket.notYet;
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
+      {note}
       <Card className={cx('overflow-hidden p-0', r.checkedIn ? 'ring-2 ring-teal' : '')}>
         <div className={cx('flex items-center gap-3 px-5 py-4 text-paper', r.checkedIn ? 'bg-teal' : 'bg-ink')}>
-          <span className="grid size-10 place-items-center rounded-full bg-paper/15 text-xl font-bold">✓</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-paper/15 text-xl font-bold">✓</span>
           <div>
             <p className="font-display text-lg font-bold leading-tight">{t.ticket.valid}</p>
-            <p className="text-sm text-paper/80">{r.checkedIn ? (checkedTime ? fill(t.ticket.checkedInAt, { time: checkedTime }) : t.ticket.checkedIn) : t.ticket.notYet}</p>
+            <p className="text-sm text-paper/80">{status}</p>
           </div>
         </div>
         <div className="space-y-4 p-5 sm:p-6">
@@ -128,7 +140,7 @@ export function TicketPage({ code }: { code: string }) {
               <div className="min-w-0">
                 <b className="block truncate font-display text-lg">{r.attendee.name}</b>
                 <span className="block truncate text-sm text-muted">{r.attendee.program}</span>
-                {r.code && <span className="mt-1 block font-mono text-xs font-semibold tracking-wider text-ink/70">{t.ticket.code} {fmtCode(r.code)}</span>}
+                {r.code && <span className="mt-1 block font-mono text-xs font-semibold tracking-wider text-ink/70">{t.ticket.code} <span className="whitespace-nowrap">{fmtCode(r.code)}</span></span>}
               </div>
             </div>
           )}
@@ -137,18 +149,18 @@ export function TicketPage({ code }: { code: string }) {
             <>
               <p className="text-sm text-muted">{t.ticket.organiserText}</p>
               {r.checkedIn
-                ? <Button variant="secondary" size="lg" className="w-full" disabled={busy} onClick={() => toggle(false)}>{t.ticket.undo}</Button>
-                : <Button size="lg" className="w-full" disabled={busy} onClick={() => toggle(true)}>{busy ? t.common.saving : t.ticket.checkIn}</Button>}
+                ? <Button variant="secondary" size="lg" className="w-full" disabled={busy} onClick={() => onToggle?.(false)}>{t.ticket.undo}</Button>
+                : <Button size="lg" className="w-full" disabled={busy} onClick={() => onToggle?.(true)}>{busy ? t.common.saving : t.ticket.checkIn}</Button>}
             </>
           )}
           {r.role === 'holder' && <p className="text-sm text-muted">{t.ticket.holderText}</p>}
           {r.role === 'public' && (
             <>
               <p className="text-sm text-muted">{t.ticket.publicText}</p>
-              {auth === 'out' && <p className="rounded-2xl bg-sand px-4 py-3 text-sm"><Link to={`/signin?next=${encodeURIComponent(`/t/${code}`)}`} className="font-semibold text-teal-d hover:underline">{t.ticket.signIn} →</Link></p>}
+              {signInHref && <p className="rounded-2xl bg-sand px-4 py-3 text-sm"><Link to={signInHref} className="font-semibold text-teal-d hover:underline">{t.ticket.signIn} →</Link></p>}
             </>
           )}
-          <p className="text-center text-sm"><Link to={`/events/${ev.id}`} className="font-semibold text-teal-d hover:underline">{t.ticket.openEvent} →</Link></p>
+          {eventHref && <p className="text-center text-sm"><Link to={eventHref} className="font-semibold text-teal-d hover:underline">{t.ticket.openEvent} →</Link></p>}
         </div>
       </Card>
     </div>

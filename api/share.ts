@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     const title = `${v.title} — Wasla`;
     const page = `${origin}/${kind}/${p}`;
     // The version changes whenever what the card shows changes, so an edited event gets a fresh preview image.
-    const ver = hash([v.title, v.line, v.label, v.art, v.lang].join('|'));
+    const ver = hash(['2', v.title, v.line, v.label, v.art, v.lang].join('|')); // '2': layout version, bump when api/og changes
     const image = `${origin}/api/og?k=${kind}&p=${encodeURIComponent(p)}&l=${v.lang}&v=${ver}`;
     const desc = v.description || v.line;
     const set = (re: RegExp, tag: string) => { html = re.test(html) ? html.replace(re, tag) : html.replace('</head>', tag + '</head>'); };

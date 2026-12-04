@@ -15,6 +15,7 @@ import { startSync } from './lib/store';
 import { SearchPage } from './pages/Search';
 import { StudioPage } from './pages/Studio';
 import { HelpPage, NotFound } from './pages/Help';
+import { DemoCheckPage, DemoPage } from './pages/Demo';
 
 function route(path: string) {
   const p = path.split('?')[0].replace(/\/+$/, '') || '/';
@@ -23,6 +24,8 @@ function route(path: string) {
   if (p === '/search') return <SearchPage />;
   if (p === '/studio') return <StudioPage />;
   if (p === '/help') return <HelpPage />;
+  if (p === '/demo') return <DemoPage />;
+  if (p === '/demo/check') return <DemoCheckPage />;
   return authRoutes(p) ?? eventRoutes(path) ?? clubRoutes(path) ?? messageRoutes(path) ?? ticketRoutes(path) ?? peopleRoutes(path) ?? <NotFound />;
 }
 

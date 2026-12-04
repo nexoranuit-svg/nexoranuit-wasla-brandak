@@ -92,6 +92,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <img src={LOGO_ON_DARK} alt="Wasla" className="h-8 w-auto" />
           <p className="text-paper/80">{t.footer.tagline}</p>
           <nav className="ml-auto flex gap-5 text-paper/80">
+            <Link to="/demo" className="hover:text-paper">{t.demo.nav}</Link>
             <Link to="/help" className="hover:text-paper">{t.nav.help}</Link>
             <Link to="/search" className="hover:text-paper">{t.nav.search}</Link>
           </nav>

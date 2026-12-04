@@ -40,6 +40,7 @@ export function Home() {
             <ButtonLink size="lg" variant="accent" to="/clubs">{t.home.ctaClubs}</ButtonLink>
             {auth === 'out' && <ButtonLink size="lg" variant="secondary" to="/signup">{t.home.ctaProfile}</ButtonLink>}
           </div>
+          <p className="mt-4 text-sm"><Link to="/demo" className="font-semibold text-teal-d hover:underline">{t.demo.cta} →</Link></p>
         </div>
         <div className={cx('relative mx-auto w-full max-w-[280px] sm:max-w-md', active && 'hidden md:block')}>
           <div className="absolute inset-6 rounded-full bg-teal-l" aria-hidden />

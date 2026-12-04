@@ -24,7 +24,7 @@ ready-made cards. Live at <https://wasla-brandak.vercel.app/>, in English and Fr
   Triggers keep counters (`going_count`, `members_count`) and write notifications; places and past events are
   enforced by the database (`event_full`, `event_past`). Counters are not writable by clients.
 - **Realtime**: `messages` and `notifications` are streamed to the app (chat, badges).
-- **Privacy**: signed-in students can read only the public columns of a profile (name, programme, bio, contact, photo); `student_number` and `faculty` are not readable by other students.
+- **Privacy**: signed-in students can read only the public columns of a profile (name, programme, bio, contact, photo); `student_number` and `faculty` are not readable by other students. Visitors who are not signed in only get a name, programme and photo from a shared profile link.
 - **Storage**: public `avatars` bucket; each student can only write in their own folder (2 MB, JPEG/PNG/WebP).
 - Shared links (`/e/<id>`, `/c/<id>`, `/u/<id>`) open the live item; `api/share.ts` and `api/og.ts` read it from
   Supabase to build the link preview. Older links that carry the item in the URL still open read-only.
@@ -36,22 +36,25 @@ and redirect URL `https://wasla-brandak.vercel.app/**`, so confirmation and pass
 
 ## Design notes: how the Brandak designs are used
 
+The full, verified mapping (source file, adaptation, data) is in [`docs/BRANDAK-MAPPING.md`](docs/BRANDAK-MAPPING.md).
+A guided tour with labelled sample data is at `/demo`.
+
 The Wasla logo was imported once into Brandak, and the designs of the pack came out in Wasla colours
 (teal `#0E7C7B`, saffron `#F2A541`, ink `#10233A`, sand `#F6EFE3`). We chose the designs that do a job in a
 student's real journey, rather than using as many as possible. Each one lives inside the product:
 
 | Brandak design (pack no.) | Where it lives in Wasla |
 |---|---|
-| Onboarding illustrations (1–7) | Welcome flow; home page hero and feature tiles; sign-in and sign-up pages |
-| Illustrations (38–47) | One per event/club type: list cards, event pages, every generated card, link previews |
+| Onboarding illustrations (1, 2, 4, 5) | Welcome flow; home page hero and feature tiles; sign-in and sign-up pages |
+| Illustrations (40, 45, 46, 47) | One per event/club type: list cards, event pages, every generated card, link previews |
 | Recolourable icons (54) | Mobile tab bar, header, quick actions, info rows |
 | Empty states and errors (27, 28, 30, 31) | No search results, no messages, broken links / invalid tickets, offline |
-| Help, FAQ, tip (20–24) | Help centre |
+| Help, FAQ, tip (20, 21, 24) | Help centre |
 | "Sent" (33) | Registration confirmation |
 | "Premier pas" badge (57) | Unlocked on a student's first registration |
 | Trophy (40) | Club joined; locked certificate placeholder |
 | App icon, splash, favicon (35–37) | Home-screen icon, launch screen, browser tab |
-| Open Graph image (59–63) | Site link preview |
+| Open Graph image (59) | Site link preview |
 
 **Designs rebuilt as live templates** (`src/cards/templates.ts`). They are drawn in SVG and filled with the real
 Supabase data at render time, so they change as soon as the event, club or profile changes, and export to PNG/SVG:

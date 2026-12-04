@@ -27,6 +27,7 @@ export function HelpPage() {
             <div className="flex flex-wrap justify-center gap-2">
               <ButtonLink size="sm" to="/events">{t.home.ctaEvents}</ButtonLink>
               <ButtonLink size="sm" variant="secondary" to="/people">{t.messages.findPeople}</ButtonLink>
+              <ButtonLink size="sm" variant="ghost" to="/demo">{t.demo.cta} →</ButtonLink>
             </div>
           </Card>
           <div className="flex items-center gap-4 rounded-3xl bg-saffron-l p-5">

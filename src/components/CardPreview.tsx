@@ -59,10 +59,10 @@ export function CardActions({ id, data, name, studioHref, compact }: { id: Templ
 }
 
 /** A set of ready-made cards for one item: a scrollable picker, a live preview and the export actions right under it. */
-export function CardGallery({ ids, data, name, studioBase }: { ids: TemplateId[]; data: CardData; name: string; studioBase: string }) {
+export function CardGallery({ ids, data, name, studioBase }: { ids: TemplateId[]; data: CardData; name: string; studioBase?: string }) {
   const { t } = useT();
   const [cur, setCur] = useState<TemplateId>(ids[0]);
-  const actions = <CardActions id={cur} data={data} name={name} studioHref={`${studioBase}&t=${cur}`} compact />;
+  const actions = <CardActions id={cur} data={data} name={name} studioHref={studioBase ? `${studioBase}&t=${cur}` : undefined} compact />;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
       <div className="min-w-0 space-y-3">

@@ -19,7 +19,10 @@ export async function GET(request: Request) {
   const v = await loadPreview(url.searchParams.get('k'), url.searchParams.get('p'), l === 'en' || l === 'fr' ? l : request.headers.get('accept-language'));
   if (!v) return Response.redirect(`${origin}/kit/og-home.png`, 302);
   const [sora, inter5, inter7] = await Promise.all([font(origin, 'sora-800.woff'), font(origin, 'inter-500.woff'), font(origin, 'inter-700.woff')]);
-  const size = v.title.length > 60 ? 50 : v.title.length > 34 ? 60 : 72;
+  // same limits as the in-app link preview card: title in at most three lines, one line underneath
+  const clip = (t: string, n: number) => (t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
+  const title = clip(v.title, 72);
+  const size = title.length > 60 ? 48 : title.length > 34 ? 58 : 72;
 
   const tree = h('div', { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#F6EFE3', fontFamily: 'Inter' }, [
     h('div', { display: 'flex', flex: 1, padding: '56px 64px 40px 70px' }, [
@@ -28,8 +31,8 @@ export async function GET(request: Request) {
         h('div', { display: 'flex', marginTop: 34 }, [
           h('div', { display: 'flex', background: '#10233A', color: '#FFFDF9', fontSize: 20, fontWeight: 700, padding: '8px 20px', borderRadius: 999, letterSpacing: 1 }, v.label.toUpperCase()),
         ]),
-        h('div', { display: 'flex', marginTop: 26, fontFamily: 'Sora', fontSize: size, lineHeight: 1.08, color: '#10233A', letterSpacing: -1 }, v.title),
-        h('div', { display: 'flex', marginTop: 'auto', fontSize: 28, color: '#55636F', fontWeight: 500 }, v.line.slice(0, 70)),
+        h('div', { display: 'flex', marginTop: 26, fontFamily: 'Sora', fontSize: size, lineHeight: 1.08, color: '#10233A', letterSpacing: -1 }, title),
+        h('div', { display: 'flex', marginTop: 'auto', fontSize: 28, color: '#55636F', fontWeight: 500 }, clip(v.line, 42)),
       ]),
       h('div', { display: 'flex', width: 400, height: 470, background: '#FFFFFF', borderRadius: 48, alignItems: 'center', justifyContent: 'center' }, [
         h('img', { width: 360, height: 360 }, undefined, { src: `${origin}/og/${v.art}.png` }),
