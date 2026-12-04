@@ -95,7 +95,7 @@ the game's `<div>`, `<button>`, `<ul>`, `<form>`… are added to Wasla's DOM ins
 so neither site styles nor game styles leak into the other. Wasla's language (EN/FR) is passed to the game and
 follows the game when the player switches there; the game's settings and progress are kept in `localStorage`.
 
-Architecture, API, update procedure and challenge compliance: [`docs/PINGU-INTEGRATION.md`](docs/PINGU-INTEGRATION.md).
+Architecture, API, update procedure and challenge compliance: [`docs/PINGU-INTEGRATION.md`](docs/PINGU-INTEGRATION.md); final checks: [`docs/PINGU-VERIFICATION.md`](docs/PINGU-VERIFICATION.md).
 
 ## Development
 
